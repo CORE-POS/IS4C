@@ -137,6 +137,31 @@ function itemInc(orderID, sku, elem) {
 
 function itemDec(orderID, sku, elem) {
     itemAdjust(orderID, sku, -1, elem);
+    let val = $('#qty' + elem).text();
+    console.log(val);
+    if (val == 1) {
+        console.log('Remove item from PO?');
+        let c = confirm('Remove item from PO?');
+        if (c == true) {
+            itemRemove(orderID, sku, elem);
+        }
+    }
+}
+
+function itemRemove(orderID, sku, elem) {
+    $.ajax({
+        type: 'post',
+        data: 'id='+orderID+'&sku='+encodeURIComponent(sku)+'&remove=1',
+        dataType: 'json',
+        success: function(resp) {
+            $('#qty' + elem).closest('tr').hide();
+        },
+        error: function(resp) {
+            console.log('error: '+resp.error);
+        }
+    }).done(function (resp) {
+        console.log('done');
+    });
 }
 
 function toggleInventory(orderID, notInv) {
@@ -146,4 +171,3 @@ function toggleInventory(orderID, notInv) {
         data: dstr
     });
 }
-

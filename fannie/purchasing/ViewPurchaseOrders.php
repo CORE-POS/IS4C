@@ -60,6 +60,7 @@ class ViewPurchaseOrders extends FannieRESTfulPage
             'post<id><note>',
             'post<id><sku><isSO>',
             'post<id><sku><adjust>',
+            'post<id><sku><remove>',
             'post<id><ignore>',
             'get<merge>',
             'get<id><receiveDone>'
@@ -154,6 +155,39 @@ class ViewPurchaseOrders extends FannieRESTfulPage
         $dbc->execute($upP, array($mergeNotes, $mergeID));
 
         return 'ViewPurchaseOrders.php?init=pending';
+    }
+
+    protected function post_id_sku_remove_handler()
+    {
+        global $FANNIE_OP_DB;
+        $dbc = FannieDB::get($FANNIE_OP_DB);
+        $orderID = $this->id;
+        $sku = $this->sku;
+
+        $vendorP = $dbc->prepare('SELECT vendorID FROM PurchaseOrder WHERE orderID=?');
+        $vendorID = $dbc->getValue($vendorP, array($orderID));
+
+        $vitem = new VendorItemsModel($dbc);
+        $vitem->vendorID($vendorID);
+        $vitem->sku($this->sku);
+        $vitem->load();
+
+        $pitem = new PurchaseOrderItemsModel($dbc);
+        $pitem->orderID($orderID);
+        $pitem->sku($this->sku);
+        $saved = false;
+
+        $saved = $pitem->delete();
+
+        $ret = array();
+        $ret['test'] = 1;
+        if ($saved === false) {
+            $ret['error'] = 'Error saving (deleting) entry';
+        } 
+        echo json_encode($ret);
+
+        return false;
+
     }
 
     protected function post_id_sku_adjust_handler()
@@ -973,7 +1007,7 @@ HTML;
             $ret .= sprintf('<tr %s><td class="hidden-xs">%d</td><td>%s</td>
                     <td class="hidden-xs"><a href="%s">%s</a></td><td class="hidden-xs">%s</td><td>%s</td>
                     <td class="hidden-xs">%s</td><td>%s</td>
-                    <td><span id="qty%d">%s</span> <span class="%s pull-right">
+                    <td><span id="qty%d" class="qty-span">%s</span> <span class="%s pull-right">
                         <a href="" onclick="itemInc(%d, \'%s\', %d); return false;"><span class="fas fa-chevron-up small" /></a>
                         <br />
                         <a href="" onclick="itemDec(%d, \'%s\', %d); return false;"><span class="fas fa-chevron-down small" /></a>
@@ -1019,7 +1053,7 @@ HTML;
             $ret .= '<p><a href="noauto/invoices/' . $this->id . '.xls">Download Original</a></p>';
         }
 
-        $this->addScript('js/view.js?date=20230306');
+        $this->addScript('js/view.js?date=20230307');
         $this->addScript('../src/javascript/tablesorter/jquery.tablesorter.min.js');
         $this->addScript($this->config->get('URL') . 'src/javascript/jquery.floatThead.min.js');
         $this->addOnloadCommand("\$('.tablesorter').tablesorter({ sortList: [[0, 0], [3, 0]] });\n");
