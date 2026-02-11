@@ -348,6 +348,20 @@ class OrderViewPage extends FannieRESTfulPage
                 AND trans_id=?');
         $dbc->execute($upP, array($this->orderID, $this->transID));
 
+        $infoP = $dbc->prepare("
+            SELECT staff, CONCAT(upc, ' ', description) AS itemDesc
+            FROM PendingSpecialOrder
+            WHERE order_id=?
+                AND trans_id=?"
+        );
+        $infoR = $dbc->execute($infoP, array($this->orderID, $this->transID));
+        $infoW = $dbc->fetchRow($infoR);
+        $staff = ($infoW['staff'] == 0) ? " - Set to Not Arrived" : " - Set to Arrived";
+        $itemDesc = $infoW['itemDesc'];
+        $audit = $dbc->prepare('INSERT INTO ' . FannieDB::fqn('SpecialOrderEdits', 'trans') . '
+            (specialOrderID, userID, tdate, action, detail, storeID) VALUES (?, ?, ?, ?, ?, ?)');
+        $dbc->execute($audit, array($this->orderID, FannieAuth::getUID(), date('Y-m-d H:i:s'), "Item O/A Checked", "$itemDesc $staff", ""));
+
         $json = array();
         if ($checked == 'false') {
             $json['sentEmail'] = '';
@@ -371,6 +385,20 @@ class OrderViewPage extends FannieRESTfulPage
             WHERE order_id=?
                 AND trans_id=?');
         $dbc->execute($upP, array($this->orderID, $this->transID));
+
+        $infoP = $dbc->prepare("
+            SELECT memType, CONCAT(upc, '  ', description) AS itemDesc
+            FROM PendingSpecialOrder
+            WHERE order_id=?
+                AND trans_id=?"
+        );
+        $infoR = $dbc->execute($infoP, array($this->orderID, $this->transID));
+        $infoW = $dbc->fetchRow($infoR);
+        $memType = ($infoW['memType'] == 0) ? " - Set to Not Ordred" : " - Set to Ordered";
+        $itemDesc = $infoW['itemDesc'];
+        $audit = $dbc->prepare('INSERT INTO ' . FannieDB::fqn('SpecialOrderEdits', 'trans') . '
+            (specialOrderID, userID, tdate, action, detail, storeID) VALUES (?, ?, ?, ?, ?, ?)');
+        $dbc->execute($audit, array($this->orderID, FannieAuth::getUID(), date('Y-m-d H:i:s'), "Item O/A Checked", "$itemDesc $memType", ""));
 
         return false;
     }
@@ -1092,6 +1120,7 @@ class OrderViewPage extends FannieRESTfulPage
         $values = ($this->config->get('SERVER_DBMS') != "MSSQL" ? "VALUES()" : "DEFAULT VALUES");
         $dbc->query('INSERT ' . $TRANS . 'SpecialOrders ' . $values);
         $orderID = $dbc->insertID();
+        $myStore = COREPOS\Fannie\API\lib\Store::getIdByIp();
 
         $ins_array = $this->genericRow($orderID);
         $ins_array['numflag'] = 2;
@@ -1119,6 +1148,10 @@ class OrderViewPage extends FannieRESTfulPage
         $s_order->noteSuperID($note_vals['superID']);
         $s_order->save();
         $dbc->selectDB($this->config->get('TRANS_DB')); // switch back to previous
+
+        $audit = $dbc->prepare('INSERT INTO ' . FannieDB::fqn('SpecialOrderEdits', 'trans') . '
+            (specialOrderID, userID, tdate, action, detail, storeID) VALUES (?, ?, ?, ?, ?, ?)');
+        $dbc->execute($audit, array($orderID, FannieAuth::getUID(), date('Y-m-d H:i:s'), 'Order Created', "", $myStore));
 
         $this->createContactRow($orderID);
 
