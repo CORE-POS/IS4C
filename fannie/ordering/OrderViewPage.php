@@ -338,6 +338,7 @@ class OrderViewPage extends FannieRESTfulPage
     protected function post_orderID_transID_toggleStaff_handler()
     {
         $dbc = $this->connection;
+        $userID = FannieAuth::getUID();
         $dbc->selectDB($this->config->get('TRANS_DB'));
         $checked = FormLib::get('checked');
 
@@ -360,7 +361,7 @@ class OrderViewPage extends FannieRESTfulPage
         $itemDesc = $infoW['itemDesc'];
         $audit = $dbc->prepare('INSERT INTO ' . FannieDB::fqn('SpecialOrderEdits', 'trans') . '
             (specialOrderID, userID, tdate, action, detail, storeID) VALUES (?, ?, ?, ?, ?, ?)');
-        $dbc->execute($audit, array($this->orderID, FannieAuth::getUID(), date('Y-m-d H:i:s'), "Item O/A Checked", "$itemDesc $staff", ""));
+        $dbc->execute($audit, array($this->orderID, $userID, date('Y-m-d H:i:s'), "Item O/A Checked", "$itemDesc $staff", ""));
 
         $json = array();
         if ($checked == 'false') {
