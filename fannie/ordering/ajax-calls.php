@@ -536,8 +536,8 @@ function duplicateOrder($old_id,$from='CompleteSpecialOrder')
         total,regPrice,tax,foodstamp,discount,
         memDiscount,discountable,discounttype,
         voided,percentDiscount,ItemQtty,volDiscType,
-        volume,VolSpecial,mixMatch,matched,memtype,
-        staff,0,'',card_no,trans_id, deleted
+        volume,VolSpecial,mixMatch,matched,0,
+        0,0,'',card_no,trans_id, deleted
         FROM {$TRANS}$from WHERE order_id=? AND trans_id=? AND deleted=0");
     $dbc->execute($copyP, array($new_id,$old_id,0));
 
@@ -624,6 +624,7 @@ function createEmptyOrder()
     global $FANNIE_OP_DB,$TRANS,$FANNIE_SERVER_DBMS, $FANNIE_TRANS_DB;
     $dbc = FannieDB::get($FANNIE_OP_DB);
     $user = checkLogin();
+    $myStore = COREPOS\Fannie\API\lib\Store::getIdByIp();
     $orderID = 1;
     $values = ($FANNIE_SERVER_DBMS != "MSSQL" ? "VALUES()" : "DEFAULT VALUES");
     $dbc->query('INSERT ' . $TRANS . 'SpecialOrders ' . $values);
@@ -654,6 +655,11 @@ function createEmptyOrder()
     $so->notes(trim($note_vals['notes'],"'"));
     $so->noteSuperID($note_vals['superID']);
     $so->save();
+
+    $audit = $dbc->prepare('INSERT INTO ' . FannieDB::fqn('SpecialOrderEdits', 'trans') . '
+        (specialOrderID, userID, tdate, action, detail, storeID) VALUES (?, ?, ?, ?, ?, ?)');
+    $dbc->execute($audit, array($orderID, FannieAuth::getUID(), date('Y-m-d H:i:s'), 'Order Created', "", $myStore));
+
     $dbc = FannieDB::get($FANNIE_OP_DB); // switch back to previous
 
     createContactRow($orderID);
