@@ -471,6 +471,7 @@ class VendorIndexPage extends FannieRESTfulPage
                 </div>
             </div>';
         $rows = substr_count($model->notes(), "\n") + 1;    
+        if ($rows < 5) $rows = 5;
         $ret .= '<div class="form-group">
             <label for="vcNotes" class="control-label col-sm-1">Ordering Notes</label>
             <div class="col-sm-10">
