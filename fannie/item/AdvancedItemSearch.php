@@ -116,6 +116,7 @@ class AdvancedItemSearch extends FannieRESTfulPage
     private function searchUPC($search, $form)
     {
         if ($form->upc !== '') {
+            $form->upc = trim($form->upc, " \t\v\x00");
             if (strstr($form->upc, '*')) {
                 $upc = str_replace('*', '%', $form->upc);
                 $search->where .= ' AND p.upc LIKE ? ';
@@ -139,6 +140,9 @@ class AdvancedItemSearch extends FannieRESTfulPage
     {
         if ($form->upcs !== '') {
             $upcs = explode("\n", $form->upcs);
+            foreach ($upcs as $k => $upc) {
+                $upcs[$k] = trim($upc, " \t\v\x00");
+            }
             $skus = $upcs;
             $upcs = array_map(function($i) {
                 $i = str_replace(' ', '-', $i);
