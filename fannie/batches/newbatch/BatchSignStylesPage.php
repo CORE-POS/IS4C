@@ -141,6 +141,12 @@ class BatchSignStylesPage extends FannieRESTfulPage
             </tr></thead><tbody>';
 
         $styles = $this->getStyles();
+        $ret .= '<tr><td colspan=5></td><td style="background-color: #DCDCDC;">
+            <span style="font-style: italic">Change All</span>
+            <select class="form-control" onchange="updateAll(this.value, \'.sign\')">';
+        $ret .= $this->styleToOptions($styles);
+        $ret .= '</select></td></tr>';
+
         foreach ($rows as $row) {
             $ret .= sprintf('<tr>
                 <td>%s</td>
@@ -148,7 +154,7 @@ class BatchSignStylesPage extends FannieRESTfulPage
                 <td>%s</td>
                 <td>%.2f</td>
                 <td>%.2f</td>
-                <td><select class="form-control" name="style[]">
+                <td><select class="form-control sign" name="style[]">
                 %s
                 </select>
                 <input type="hidden" name="upc[]" value="%s" />
@@ -172,6 +178,15 @@ class BatchSignStylesPage extends FannieRESTfulPage
         </form>';
 
         return $ret;
+    }
+
+    public function javascript_content()
+    {
+        return <<<JAVASCRIPT
+function updateAll(val, selector) {
+    $(selector).val(val);
+}
+JAVASCRIPT;
     }
 
     public function unitTest($phpunit)
