@@ -755,6 +755,9 @@ class OrderViewPage extends FannieRESTfulPage
                 />',($memNum==0?'':$memNum));
         $ret .= '<br />';
         $ret .= '<b>Owner</b>: '.($status_row['Type']=='PC'?'Yes':'No');
+        if ($status_row['Type'] != 'PC') {
+            $ret .= '&nbsp;<div class="alert alert-warning" style="display: inline-block; padding: 5px; margin: 5px;">Customer is not an owner</div>';
+        }
         $ret .= sprintf('<input type="hidden" id="isMember" value="%s" />',
                 $status_row['Type']);
         $ret .= '<br />';
