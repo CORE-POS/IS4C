@@ -1074,7 +1074,7 @@ class OrderViewPage extends FannieRESTfulPage
                     $unitPrice = $units;
                     $item['discounttype'] = 1;
                     if (str_contains($abtpr, $curCycleChr)) {
-                        if ($isBOGO == false) {
+                        if ($isBOGO == false && $mempricing['isMember']) {
                             // item is Coop Deal, gets extra 10%
                             $casePrice *= 0.9;
                             $unitPrice *= 0.9;
