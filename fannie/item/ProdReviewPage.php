@@ -563,13 +563,13 @@ HTML;
 
         if (count($saItems) > 0) {
             $text = "";
-            foreach ($saItems as $upc => $batches) {
-                $batchText = "(sale) " . $batches['batches'][0] . " @ $" . $batches['salePrice'][0] . " :: " . "(price change) " . $batches['batches'][1] . " @ $" . $batches['salePrice'][1];
-                $text .= "<div>item: $upc in batch: $batchText</div>";
+            foreach ($saItems as $curUpc => $curBatches) {
+                $batchText = "(sale) " . $curBatches['curBatches'][0] . " @ $" . $curBatches['salePrice'][0] . " :: " . "(price change) " . $curBatches['curBatches'][1] . " @ $" . $curBatches['salePrice'][1];
+                $text .= "<div>item: $curUpc in batch: $batchText</div>";
             }
             echo "<div class=\"alert alert-warning\">
                 <div style=\"font-weight: bold\">Warning: there are staged price reductions for items that are currently on sale 
-                    <span onclick=\"$('#warning-rdx-sa').show(); return false;\" style=\"cursor: pointer; \"> ... </span>
+                    <span onclick=\"$('#warning-rdx-sa').show(); return false;\" style=\"cursor: pointer; \"> [+] </span>
                 </div>
                 <div class=\"collapse collapsed\" id=\"warning-rdx-sa\"><br />$text</div>
             </div>";
