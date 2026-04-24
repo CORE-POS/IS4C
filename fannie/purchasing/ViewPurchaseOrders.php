@@ -1519,7 +1519,11 @@ HTML;
             Edit Order loads the order line-items into an editing interface where adjustments
             to all fields can be made. Receive Order is used to resolve a purchase order
             with actual quantities received.
-            </p>';
+            </p>
+            <p><div>Rows highlighted in <span class="alert-info">blue</span> are in current sales batches.</div>
+            <div>Rows highlighted in <span class="alert-success">green</span> are in special orders.</div>
+            <div>Rows highlighted in <span class="alert-danger">red</span> are items that havn\'t been 
+            received yet.</div></p>';
         } else {
             return '<p>Click the date link to view a particular purchase order. Use
                 the dropdowns to filter the list. The distinction between <em>All Orders</em>
