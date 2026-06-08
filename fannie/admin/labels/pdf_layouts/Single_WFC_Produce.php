@@ -27,7 +27,8 @@ class Single_WFC_Produce_PDF extends FpdfWithBarcode
 
 function Single_WFC_Produce($data,$offset=0){
 
-$pdf=new Single_WFC_Produce_PDF('L', 'mm', array(148, 105)); //start new instance of PDF
+$signage = new COREPOS\Fannie\API\item\FannieSignage(array());
+$pdf=new Single_WFC_Produce_PDF('L', 'mm', array(105, 148)); //start new instance of PDF
 $pdf->Open(); //open new PDF Document
 $pdf->setTagDate(date("m/d/Y"));
 $dbc = FannieDB::get(FannieConfig::config('OP_DB'));
@@ -42,8 +43,8 @@ if (FanniePlugin::isEnabled('CoopDealsSigns')) {
 
 $width = 52; // tag width in mm
 $height = 31; // tag height in mm
-$left = 25.5; // left margin
-$top = 15; // top margin
+$left = 25; // left margin
+$top = 8; // top margin
 $bTopOff = 0;
 
 // undo margin if offset is true
@@ -91,8 +92,26 @@ while ($row = $dbc->fetchRow($res)) {
 }
 
 //cycle through result array of query
-foreach($data as $row) {
+foreach($data as $k => $row) {
     // extract & format data
+
+    /*
+       Sneak A Barcode In 
+    */
+    $pdf->SetFillColor(0,0,0);
+    $signage->drawBarcode($upc, $pdf, 
+        $full_x+22, $full_y+25,
+        array('height'=>4, 'width'=>0.25, 'fontsize'=>6.5, 'align'=>'L'));
+    $pdf->SetFillColor(255,255,255);
+    /*
+        Cover Up Numbers
+    */
+    $pdf->SetFillColor(255,255,255);
+    $pdf->SetDrawColor(255,255,255);
+    $pdf->Rect($full_x+22, $full_y+27, 27, 7, 'DF');
+    $pdf->SetFillColor(255,255,255);
+    $pdf->SetDrawColor(255,255,255);
+
 
     $price = $row['normal_price'];
     $desc = $row['description'];
@@ -157,18 +176,16 @@ foreach($data as $row) {
     $y = $full_y;
     $x = $full_x;
 
-    // Vertical
-    $pdf->Rect(0, $y-2, $width*3, 0.02, 'DF'); // full line
-    if ($full_y > 100) {
-        // Bottom Vert
-        $pdf->Rect(0, $y+$height-2, $width*3, 0.02, 'DF'); // full line
-    }
-    //$pdf->Rect(0, $y-2, 10, 0.02, 'DF');
-    //$pdf->Rect($x+$width-21, $y-2, 5, 0.02, 'DF');
-
     // Horizontal 
-    $pdf->Rect($x-3.3+2, 0, 0.02, $height*5, 'DF'); // full line
-    $pdf->Rect($x+55-3, 0, 0.02, $height*5, 'DF'); // full line
+    $pdf->Rect(0, $y-2, $width*3, 0.02, 'DF'); // full line
+    // Bottom Horizontal 
+    $pdf->Rect(0, $y+$height-2, $width*3, 0.02, 'DF'); // full line
+
+    // Vertical 
+    $pdf->Rect($x-3.3+2.9, 0, 0.02, $height*5, 'DF'); // full line
+
+    $pdf->Rect($x+55-3.5, 0, 0.02, $height*5, 'DF'); // full line
+
     //$pdf->Rect($x-3.3, $y+$height, 0.02, 5, 'DF');
     //$pdf->Rect($x-3.3, 5, 0.02, 5, 'DF');
     $pdf->SetDrawColor(0xff, 0xff, 0xff);
@@ -184,13 +201,13 @@ foreach($data as $row) {
     // one and reset x/y top left margins
     // otherwise if it's the end of a line,
     // reset x and move y down by tag height
-    if ($num % 4 == 0){
+    if ($num % 6 == 0 && isset($data[$k+1])) {
     $pdf->AddPage();
         // full size
         $full_x = $left;
         $full_y = $top;
 
-    } elseif ($num % 1 == 0){
+    } elseif ($num % 2 == 0){
         // full size
         $full_x = $left;
         $full_y += $height;
