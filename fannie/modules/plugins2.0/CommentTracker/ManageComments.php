@@ -338,7 +338,7 @@ class ManageComments extends FannieRESTfulPage
         </label>
     </div>
     <div class="form-group">
-        <label>Onwner #</label>
+        <label>Owner#</label>
         <input type="text" name="cardno" placeholder="If known..." class="form-control" />
     </div>
     <div class="form-group">
