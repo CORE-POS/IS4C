@@ -191,7 +191,7 @@ class SaItemList extends SaHandheldPage
                 AND clear=0");
         $upR = $this->connection->execute($upP, array($date, $upc, $section, $uid));
 
-        return 'SaItemList.php?datedMode=1';
+        return 'SaItemList.php?datedMode=1&section='.$section;
     }
 
     protected function get_id_view()
