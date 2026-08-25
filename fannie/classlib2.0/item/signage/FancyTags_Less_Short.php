@@ -1,5 +1,6 @@
 <?php
 namespace COREPOS\Fannie\API\item\signage {
+use COREPOS\Fannie\API\lib\Store;
 
 class FancyTags_Less_Short extends \COREPOS\Fannie\API\item\FannieSignage 
 {
@@ -18,6 +19,7 @@ class FancyTags_Less_Short extends \COREPOS\Fannie\API\item\FannieSignage
 
         $data = $this->loadItems();
         $showBarcode = \FormLib::get('showBarcode');
+        $showBarcode = 1;
         $showPrice = \FormLib::get('showPrice');
 
         $width = 68;
@@ -119,7 +121,7 @@ class FancyTags_Less_Short extends \COREPOS\Fannie\API\item\FannieSignage
         $parP = $dbc->prepare("SELECT ROUND(auto_par,1) AS auto_par FROM products WHERE store_id = ? AND upc = ?");
         $parR = $dbc->execute($parP, $parA);
         $parW = $dbc->fetchRow($parR);
-        $par = isset($parW['auto_par']) ? $parW['auto_par']*7 : 'n/a';
+        $par = isset($parW['auto_par']) ? $parW['auto_par'] * $parMultiplier : 'n/a';
         if ($par == 0)
             $par = 'n/a';
 
@@ -191,7 +193,13 @@ class FancyTags_Less_Short extends \COREPOS\Fannie\API\item\FannieSignage
         $desc = $row['description'];
         $brand = $row['brand'];
         $price = $row['normal_price'];
+        $vendor = isset($row['vendor']) ? $row['vendor'] : '';
 
+        $idByIP = Store::getIdByIp();
+        $storeID = \FormLib::get('store');
+        if ($storeID == 0) {
+            $storeID = $idByIP;
+        }
         $updateUpcs = \FormLib::get('update_upc');
         $manualDescs = \FormLib::get('update_desc');
         $manualBrand = \FormLib::get('update_brand');
@@ -212,6 +220,37 @@ class FancyTags_Less_Short extends \COREPOS\Fannie\API\item\FannieSignage
         $scaleW = $dbc->fetchRow($scaleR);
         $randoWeight = ($scaleW['weight'] == 0) ? true : false;
         $lb = ($randoWeight && substr($upc, 0, 3) == '002') ? '/lb' : '';
+
+        $parA = array($storeID, $upc);
+        $parP = $dbc->prepare("SELECT ROUND(auto_par,1) AS auto_par FROM products WHERE store_id = ? AND upc = ?");
+        $parR = $dbc->execute($parP, $parA);
+        $parW = $dbc->fetchRow($parR);
+        $par = isset($parW['auto_par']) ? $parW['auto_par']*7 : '';
+        if ($par == 0)
+            $par = '';
+
+        $deptP = $dbc->prepare("SELECT * FROM products p INNER JOIN MasterSuperDepts m ON m.dept_ID=p.department WHERE p.upc = ?");
+        $deptR = $dbc->execute($deptP, array($upc));
+        $deptW = $dbc->fetchRow($deptR);
+        $superDept = $deptW['super_name'];
+        $dept = $deptW['department'];
+        $parMultiplier = 0;
+        if ($superDept == "DELI" && $lb == "/lb") {
+            $showPrice = 0;
+        }
+        if ($superDept == "DELI" && $dept <= 234 && substr($upc, 0, 3) == "002") {
+            $showPrice = 0;
+        }
+        // auto_par multiplier > Hillside Merch Depts = 3, all others = 7
+        if ($superDept == "DELI") {
+            $parMultiplier = 7;
+        }
+        if ($superDept == "MEAT" && $storeID == 2) {
+            $parMultiplier = 7;
+        }
+        if ($superDept == "MEAT" && $storeID == 1) {
+            $parMultiplier = 3;
+        }
 
         $MdescKey = array_search($upc, $updateUpcs);
         $Mdesc = $manualDescs[$MdescKey];
@@ -241,6 +280,8 @@ class FancyTags_Less_Short extends \COREPOS\Fannie\API\item\FannieSignage
             // Cover up the bottom half of the Barcode
             $pdf->SetFillColor(255,255,255);
             $pdf->Rect($x + 17, $y + 4, 50, 35, 'F');
+            // Cover just a little of the top of the barcode to separate from previous tag
+            $pdf->Rect($x + 17, $y + 0, 50, 0.5, 'F');
         }
 
         // use line break to split str if exists; else wordwrap if 2 lines req.
@@ -253,6 +294,8 @@ class FancyTags_Less_Short extends \COREPOS\Fannie\API\item\FannieSignage
         } else {
             $lines[0] = $desc;
         }
+
+
 
         /*
             Add Brand Text
@@ -347,6 +390,26 @@ class FancyTags_Less_Short extends \COREPOS\Fannie\API\item\FannieSignage
         $pdf->SetFont('Gill','B', $tmpFontSize);
         //$pdf->Rect($x+11, $y-2, 50, 3, 'F');
 
+
+        /*
+            Add Vendor Letter (Front of tag)
+        */
+        $pdf->SetFont('Gill','', 10);
+        if ($storeID == 1 || $storeID == 2) {
+            $vendorLetter = ($vendor == "US FOODS") ? "US" : substr($vendor, 0, 1);
+            if (in_array($vendorLetter, array('F', 'K', 'U', 'R', 'C', 'A', 'US', 'S'))) {
+                $pdf->SetXY($x+55.7,$y+6);
+                $pdf->Cell(10, 4, $vendorLetter, 0, 1, 'R', true); 
+            }
+        }
+
+        /*
+            Add PAR Text (Front of tag)
+        */
+        if ($storeID == 1 || $storeID == 2) {
+            $pdf->SetXY($x+56,$y+2);
+            $pdf->Cell(10, 4, $par, 0, 1, 'R', true); 
+        }
 
         /*
             Create Guide-Lines

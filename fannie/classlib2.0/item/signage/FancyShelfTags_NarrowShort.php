@@ -22,6 +22,7 @@
 *********************************************************************************/
 
 namespace COREPOS\Fannie\API\item\signage {
+use COREPOS\Fannie\API\lib\Store;
 
 class FancyShelfTags_NarrowShort extends \COREPOS\Fannie\API\item\FannieSignage 
 {
@@ -53,9 +54,11 @@ class FancyShelfTags_NarrowShort extends \COREPOS\Fannie\API\item\FannieSignage
         $showBarcode = \FormLib::get('showBarcode');
         $showPrice = \FormLib::get('showPrice');
 
-        if ($sbarcodes == true) {
-            $showBarcode = 1;
-        }
+        //if ($sbarcodes == true) {
+        //    $showBarcode = 1;
+        //}
+        // As of 2026.03.30, always show barcodes.
+        $showBarcode = 1;
         if ($sprices == true) {
             $showPrice = 1;
         }
@@ -240,10 +243,30 @@ class FancyShelfTags_NarrowShort extends \COREPOS\Fannie\API\item\FannieSignage
         $desc = $row['description'];
         $brand = $row['brand'];
         $price = $row['normal_price'];
+        $idByIP = Store::getIdByIp();
+        $storeID = \FormLib::get('store');
+        if ($storeID == 0) {
+            $storeID = $idByIP;
+        }
+        $vendor = isset($row['vendor']) ? $row['vendor'] : '';
 
         $updateUpcs = \FormLib::get('update_upc');
         $manualDescs = \FormLib::get('update_desc');
         $manualBrand = \FormLib::get('update_brand');
+
+        $mtLength = $store == 1 ? 3 : 7;
+        $mtP = $dbc->prepare('SELECT p.auto_par
+            FROM MovementTags AS m 
+                INNER JOIN products AS p ON m.upc=p.upc AND m.storeID=p.store_id
+            WHERE m.upc=? AND m.storeID=?');
+        $row['movementTag'] = $dbc->getValue($mtP, array($upc, $storeID));
+
+        $updateMT = $dbc->prepare('
+            UPDATE MovementTags
+            SET lastPar=?,
+                modified=' . $dbc->now() . '
+            WHERE upc=?
+                AND storeID=?');
 
         $args = array($row['upc']);
         $prep = $dbc->prepare("
@@ -261,6 +284,37 @@ class FancyShelfTags_NarrowShort extends \COREPOS\Fannie\API\item\FannieSignage
         $scaleW = $dbc->fetchRow($scaleR);
         $randoWeight = (is_array($scaleW) && $scaleW['weight'] == 0) ? true : false;
         $lb = ($randoWeight && substr($upc, 0, 3) == '002') ? '/lb' : '';
+
+        $deptP = $dbc->prepare("SELECT * FROM products p INNER JOIN MasterSuperDepts m ON m.dept_ID=p.department WHERE p.upc = ?");
+        $deptR = $dbc->execute($deptP, array($upc));
+        $deptW = $dbc->fetchRow($deptR);
+        $superDept = $deptW['super_name'];
+        $dept = $deptW['department'];
+        $parMultiplier = 0;
+        if ($superDept == "DELI" && substr($upc, 0, 3) == "002") {
+            $showPrice = 0;
+        }
+        if ($superDept == "DELI" && $dept <= 23 && substr($upc, 0, 3) == "002") {
+            $showPrice = 0;
+        }
+        // auto_par multiplier > Hillside Merch Depts = 3, all others = 7
+        if ($superDept == "DELI") {
+            $parMultiplier = 7;
+        }
+        if ($superDept == "MEAT" && $storeID == 2) {
+            $parMultiplier = 7;
+        }
+        if ($superDept == "MEAT" && $storeID == 1) {
+            $parMultiplier = 3;
+        }
+
+        $parA = array($storeID, $upc);
+        $parP = $dbc->prepare("SELECT ROUND(auto_par,1) AS auto_par FROM products WHERE store_id = ? AND upc = ?");
+        $parR = $dbc->execute($parP, $parA);
+        $parW = $dbc->fetchRow($parR);
+        $par = isset($parW['auto_par']) ? $parW['auto_par'] * $parMultiplier : '';
+        if ($par == 0)
+            $par = '';
 
         $MdescKey = array_search($upc, $updateUpcs);
         $Mdesc = $manualDescs[$MdescKey];
@@ -291,6 +345,8 @@ class FancyShelfTags_NarrowShort extends \COREPOS\Fannie\API\item\FannieSignage
             // Cover up the bottom half of the Barcode
             $pdf->SetFillColor(255,255,255);
             $pdf->Rect($x + 9, $y + 4, 50, 35, 'F');
+            // Cover just a little of the top of the barcode to separate from previous tag
+            $pdf->Rect($x + 8, $y + 0, 50, 0.5, 'F');
         }
 
         // use line break to split str if exists; else wordwrap if 2 lines req.
@@ -303,6 +359,7 @@ class FancyShelfTags_NarrowShort extends \COREPOS\Fannie\API\item\FannieSignage
         } else {
             $lines[0] = $desc;
         }
+
 
         /*
             Add Brand Text
@@ -323,6 +380,16 @@ class FancyShelfTags_NarrowShort extends \COREPOS\Fannie\API\item\FannieSignage
         $pdf->SetFont('Gill','B', $tmpFontSize);
         $pdf->SetXY($x,$y+5);
         $pdf->Cell($width, 8, $brand, 0, 1, 'C', true); 
+
+        /*
+            Add PAR Text (Front of tag)
+        */
+        $pdf->SetFont('Gill','', 12);
+        $dbc->execute($updateMT, array(($row['movementTag']*$mtLength), $upc, $storeID));
+        if ($storeID == 1 || $storeID == 2) {
+            $pdf->SetXY($x+48,$y+2.2);
+            $pdf->Cell(2, 4, $par, 0, 1, 'R', true); 
+        }
 
         /* 
             Print Vegan
@@ -414,6 +481,20 @@ class FancyShelfTags_NarrowShort extends \COREPOS\Fannie\API\item\FannieSignage
         }
 
 
+        /*
+            Add Vendor Letter (Front of tag)
+        */
+        if ($storeID == 1 || $storeID == 2) {
+            $vendorLetter = ($vendor == "US FOODS") ? "US" : substr($vendor, 0, 1);
+            if (in_array($vendorLetter, array('F', 'K', 'U', 'R', 'C', 'A', 'US', 'S'))) {
+                $pdf->SetFont('Gill','', 10);
+
+                $pdf->SetXY($x+47,$y+6);
+                $pdf->Cell(2, 4, $vendorLetter, 0, 1, 'R', true); 
+                $pdf->SetTextColor(0, 0, 0);
+            }
+
+        }
 
         /*
             Create Guide-Lines
