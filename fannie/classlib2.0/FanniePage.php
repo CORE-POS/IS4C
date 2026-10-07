@@ -170,8 +170,9 @@ class FanniePage extends \COREPOS\common\ui\CorePage
             }
         }
 
-        if (strpos($_SERVER['HTTP_USER_AGENT'], 'TC52X') !== false) {
-            // call Zebra TC52X script(s)
+        if (strpos($_SERVER['HTTP_USER_AGENT'], 'TC52X') !== false
+            || strpos($_SERVER['HTTP_USER_AGENT'], 'TC22') !== false) {
+            // call Zebra TC52X && TC22 script(s)
             //$this->addScript($url . 'src/javascript/TC52X/core.js');
             $this->addScript($url . 'src/javascript/TC52X/resizescreen.js');
         }
