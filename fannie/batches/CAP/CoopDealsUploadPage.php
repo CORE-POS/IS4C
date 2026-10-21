@@ -184,6 +184,12 @@ class CoopDealsUploadPage extends \COREPOS\Fannie\API\FannieUploadPage
 
             $upc = str_replace("-","",$data[$indexes['upc']]);
             $upc = str_replace(" ","",$upc);
+
+            // NCG includes duplicate rows for items with displays
+            // with a modified check digit. Exclude these rows. 
+            if (BarcodeLib::verifyCheckDigit($upc) === false)
+                continue;
+
             if ($rm_checks)
                 $upc = substr($upc,0,strlen($upc)-1);
             $upc = BarcodeLib::padUPC($upc);
