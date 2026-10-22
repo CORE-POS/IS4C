@@ -252,7 +252,9 @@ function addUPC($orderID,$memNum,$upc,$num_cases=1)
             AND p.upc=?");
         $batch = $dbc->getValue($batchP, array($item['upc']));
         if (strstr($batch, 'Co-op Deals A') || strstr($batch, 'Co-op Deals B')) {
-            $casePrice *= 0.9;
+            if (strstr($batch, 'BOGO') === false) {
+                $casePrice *= 0.9;
+            }
         }
     }
 

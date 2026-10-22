@@ -280,14 +280,26 @@ class OrderAjax extends FannieRESTfulPage
 
     public function post_upc_discounttype_handler()
     {
-        $discountType = FormLib::get('discounttype');
+        global $FANNIE_OP_DB;
+        $opdb = FannieDB::get($FANNIE_OP_DB);
+
+        $numflagP = $opdb->prepare("SELECT numflag FROM products WHERE upc = ? GROUP BY upc");
+        $upc = FormLib::get('upc');
+        $upc = BarcodeLib::padUPC($upc);
+        $numflag = $opdb->getValue($numflagP, array($upc));
+
+        $memNum = FormLib::get('memNum');
+        if (!class_exists('OrderItemLib')) {
+            include(dirname(__FILE__) . '/OrderItemLib.php');
+        }
+        $mempricing = OrderItemLib::memPricing($memNum);
+        $discountType = FormLib::get('discounttype'); $isMember = FormLib::get('isMember');
         $isMember = FormLib::get('isMember');
         $id = FormLib::get('orderid');
         $srp = FormLib::get('srp');
         $qty = FormLib::get('qty');
-        $upc = FormLib::get('upc');
-        $upc = BarcodeLib::padUPC($upc);
         $newPrice;
+        $progDiscAdj = 1; // e-coupon multiplier
         $dbc = $this->tdb();
 
         $discTypeP = $dbc->prepare('UPDATE PendingSpecialOrder SET discounttype=? WHERE order_id=? AND upc=?');
@@ -317,12 +329,16 @@ class OrderAjax extends FannieRESTfulPage
                 $batchName = $spW['batchName'];
                 $specialPrice = $spW['salePrice'] * $qty * $cases;
                 $newPrice = $specialPrice;
-                if (strpos($batchName, 'Co-op Deals') !== false && strpos($batchName, 'TPR') == false && strpos($batchName, 'BOGO') == false) {
+                if (strpos($batchName, 'Co-op Deals') !== false && strpos($batchName, 'TPR') == false && strstr($batchName, 'BOGO') === false) {
                     // then item is Coop Deal, gets extra 10% 
                     if ($isMember == 'PC') {
-                        $newPrice = $specialPrice * 0.9;
+                        $newPrice = $specialPrice;
+                        $progDiscAdj -= 0.1;
                     }
-                } else if (strpos($batchName, 'Co-op Deals') !== false && strpos($batchName, 'TPR') == false && strpos($batchName, 'BOGO') == true) {
+                    if (in_array($mempricing['memType'], array(5, 6))) {
+                        $progDiscAdj -= ($numflag & (1<<20)) ? 0.2 : 0;
+                    }
+                } else if (strpos($batchName, 'Co-op Deals') !== false && strpos($batchName, 'TPR') == false && strstr($batchName, 'BOGO') != false) {
                     $newPrice = $srp - (floor($qty/2) * ($srp / $qty));
                 }
             } else {
@@ -348,7 +364,10 @@ class OrderAjax extends FannieRESTfulPage
                 if (str_contains($abtpr, $curCycleChr)) {
                     // then item is Coop Deal, gets extra 10% 
                     if ($isMember == 'PC') {
-                        $newPrice = $newPrice * 0.9;
+                        $progDiscAdj -= 0.1;
+                    }
+                    if (in_array($mempricing['memType'], array(5, 6))) {
+                        $progDiscAdj -= ($numflag & (1<<20)) ? 0.2 : 0;
                     }
                 }
 
@@ -358,10 +377,17 @@ class OrderAjax extends FannieRESTfulPage
         } else {
             if ($isMember == 'PC') {
                 $newPrice = $srp * 0.85;
+                if (in_array($mempricing['memType'], array(5, 6)) && ($numflag & (1<<20))) {
+                    $newPrice *= 0.80;
+                }
             } else {
                 $newPrice = $srp;
+                if (in_array($mempricing['memType'], array(5, 6)) && ($numflag & (1<<20))) {
+                    $newPrice *= 0.80;
+                }
             }
         }
+        $newPrice *= $progDiscAdj;
         $newPrice = round($newPrice, 2, PHP_ROUND_HALF_UP);
         $newPercent = (1 - ($newPrice / $srp)) * 100;
         $newPercent = round($newPercent, 0);

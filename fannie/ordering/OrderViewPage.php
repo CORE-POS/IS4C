@@ -1022,6 +1022,7 @@ class OrderViewPage extends FannieRESTfulPage
         }
 
         $batch = false;
+        $progDiscAdj = 1;
         if (FannieConfig::config('COOP_ID') == 'WFC_Duluth' && $item['discounttype'] == 1 && $mempricing['isMember']) {
             $batchP = $this->connection->prepare("SELECT batchName FROM products as p
                 LEFT JOIN batches AS b ON p.batchID=b.batchID
@@ -1030,8 +1031,9 @@ class OrderViewPage extends FannieRESTfulPage
                 AND p.upc=?");
             $batch = $this->connection->getValue($batchP, array($item['upc']));
             if (strstr($batch, 'Co-op Deals A') || strstr($batch, 'Co-op Deals B')) {
-                $casePrice *= 0.9;
-                $unitPrice *= 0.9;
+                if (strstr($batch, 'BOGO') === false) {
+                    $progDiscAdj -= 0.1;
+                }
             }
         }
 
@@ -1040,9 +1042,9 @@ class OrderViewPage extends FannieRESTfulPage
             if ($batch == false) {
                 $batchP = $this->connection->prepare("SELECT batchName FROM products as p
                     LEFT JOIN batches AS b ON p.batchID=b.batchID
-                WHERE  p.specialpricemethod = 7
-                    AND p.batchID > 0
-                    AND p.upc=?");
+                    WHERE
+                        p.batchID > 0
+                        AND p.upc=?");
                 $isBOGO = $this->connection->getValue($batchP, array($item['upc']));
                 $isBOGO = (strstr($isBOGO, 'BOGO')) ? true : false;
 
@@ -1071,21 +1073,34 @@ class OrderViewPage extends FannieRESTfulPage
                 if ($newPrice > 0 && str_contains($abtpr, $curCycleChr)) {
                     // item is in Coop Deals for current cycle but does not exist in POS
                     $casePrice = $newPrice * $units;
-                    $unitPrice = $units;
+                    //$unitPrice = $units;
                     $item['discounttype'] = 1;
                     if (str_contains($abtpr, $curCycleChr)) {
                         if ($isBOGO == false && $mempricing['isMember']) {
                             // item is Coop Deal, gets extra 10%
-                            $casePrice *= 0.9;
-                            $unitPrice *= 0.9;
+                            $progDiscAdj -= 0.1;
                         }
                     }
                 }
             }
+
             if ($isBOGO) {
-                $deal = floor($item['caseSize']/2) / $item['caseSize'];
-                $casePrice = $casePrice * (1-$deal);
+                //$progDiscAdj = 0.5;
             }
+
+            if (in_array($mempricing['memType'], array(5, 6)) && $isBOGO == false) {
+                $numflagP = $dbc->prepare("SELECT numflag FROM products WHERE upc = ? GROUP BY upc");
+                $numflag = $dbc->getValue($numflagP, array($upc));
+                // Item is Coop Essentials
+                $progDiscAdj -= ($numflag & (1<<20)) ? 0.2 : 0;
+            }
+
+        }
+
+        if (FannieConfig::config('COOP_ID') == 'WFC_Duluth') {
+            // Add discounts and apply to $casePrice && $unitPrice
+            $casePrice *= $progDiscAdj;
+            $unitPrice *= $progDiscAdj;
         }
 
         $ins_array['upc'] = $item['upc'];
@@ -1748,6 +1763,7 @@ $('body').on('click', '.disc-percent', function() {
         let verb = (text.indexOf('Sale') == -1) ? "Sale" : '% Discount';
         let discountType = (text.indexOf('Sale') == -1) ? 1 : 0;
         let isMember = $('#isMember').val();
+        let memNum = $('#memNum').val();
         let c = confirm("Change from " + text + " to " + verb + "?");
         if (c == true) {
             let orderID = $('#orderID').val();
@@ -1755,7 +1771,7 @@ $('body').on('click', '.disc-percent', function() {
                 url: 'OrderAjax.php',
                 type: 'post',
                 dataType: 'json',
-                data: 'upc='+upc+'&discounttype='+discountType+'&orderid='+orderID+'&srp='+srp+'&qty='+qty+'&isMember='+isMember,
+                data: 'upc='+upc+'&discounttype='+discountType+'&orderid='+orderID+'&srp='+srp+'&qty='+qty+'&isMember='+isMember+'&memNum='+memNum,
                 success: function(resp) {
                     actTarget.val(resp.newPrice).trigger('change');
                     if (discountType == 0) {
