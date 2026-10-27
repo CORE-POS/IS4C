@@ -1085,7 +1085,7 @@ class OrderViewPage extends FannieRESTfulPage
             }
 
             if ($isBOGO) {
-                //$progDiscAdj = 0.5;
+                $progDiscAdj = 0.5;
             }
 
             if (in_array($mempricing['memType'], array(5, 6)) && $isBOGO == false) {
