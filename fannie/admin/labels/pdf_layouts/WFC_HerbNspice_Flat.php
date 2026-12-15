@@ -185,11 +185,13 @@ function generateHerbNspiceFlatLabel($x, $y, $guide, $width, $height, $pdf, $row
     if (strlen($sku) < 9 && is_numeric($sku)) {
         // if len of str too long, don't print as it will not fit
         if (class_exists('Image_Barcode2')) {
-            $img = Image_Barcode2::draw($sku, 'code128', 'png', false, 20, 1, false);
-            $file = tempnam(sys_get_temp_dir(), 'img') . '.png';
-            imagepng($img, $file);
-            $pdf->Image($file, $x-1, $y-1+$step*2);
-            unlink($file);
+            //$img = Image_Barcode2::draw($sku, 'code128', 'png', false, 20, 1, false);
+            //$file = tempnam(sys_get_temp_dir(), 'img') . '.png';
+            //imagepng($img, $file);
+            //$pdf->Image($file, $x-1, $y-1+$step*2);
+            //unlink($file);
+            $sku = str_pad($sku, 7, "0", STR_PAD_LEFT);
+            $pdf->Code39($x+3, $y-1+$step*2, $sku, true, false, 0.2, 4.5, false);
         }
     }
     $pdf->SetFillColor(255,255,255);
@@ -203,6 +205,8 @@ function generateHerbNspiceFlatLabel($x, $y, $guide, $width, $height, $pdf, $row
     // bottom
     $pdf->SetFillColor(255,255,255);
     $pdf->Rect($x+2, $y+1+$step*2, $width-25, 7, 'F');
+
+    ///$pdf2 = new FpdfWithBarcode();
 
     /* UPC / PLU Barcode */
     $pdf->SetFillColor(0,0,0);

@@ -56,6 +56,9 @@ class InstaCartTask extends FannieTask
         $insta = new InstaFileV3($dbc, $this->config);
         $insta->getFile($csvfile);
 
+        echo $csvfile . "\n";
+        exit;
+
         /**
           Upload export via (S)FTP
         */

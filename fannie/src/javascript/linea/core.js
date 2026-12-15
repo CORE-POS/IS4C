@@ -27,6 +27,8 @@ function lineaBarcode(upc, type, selector, callback) {
     }
     if (type == 'Code 128' && upc.length < 11) {
         // do not remove last digit
+    } else if (type == 'Code 39') {
+        // do not remove last digit
     } else {
         upc = upc.substring(0,upc.length-1);
     }

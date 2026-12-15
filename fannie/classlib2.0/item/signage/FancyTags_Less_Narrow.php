@@ -214,6 +214,14 @@ class FancyTags_Less_Narrow extends \COREPOS\Fannie\API\item\FannieSignage
         $randoWeight = ($scaleW['weight'] == 0) ? true : false;
         $lb = ($randoWeight && substr($upc, 0, 3) == '002') ? '/lb' : '';
 
+        $deptP = $dbc->prepare("SELECT * FROM products p INNER JOIN MasterSuperDepts m ON m.dept_ID=p.department WHERE p.upc = ?");
+        $deptR = $dbc->execute($deptP, array($upc));
+        $deptW = $dbc->fetchRow($deptR);
+        $superDept = $deptW['super_name'];
+        if ($superDept == "DELI" && $lb == "/lb") {
+            $showPrice = 0;
+        }
+
         $MdescKey = array_search($upc, $updateUpcs);
         $Mdesc = $manualDescs[$MdescKey];
         $Mbrand = $manualBrand[$MdescKey];
@@ -358,7 +366,7 @@ class FancyTags_Less_Narrow extends \COREPOS\Fannie\API\item\FannieSignage
         /*
             Create Guide-Lines
         */ 
-        $pdf->SetFillColor(155, 155, 155);
+        $pdf->SetFillColor(0, 0, 0);
         // vertical 
         $pdf->SetXY($width+$x, $y);
         $pdf->Cell($guide, $height+$guide, '', 0, 1, 'C', true);

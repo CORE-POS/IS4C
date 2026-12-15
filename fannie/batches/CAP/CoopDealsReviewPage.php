@@ -137,6 +137,7 @@ class CoopDealsReviewPage extends FanniePage
         //$bu = new BatchUpdateModel($dbc);
         $dbc->startTransaction();
         while ($row = $dbc->fetch_row($saleItemsR)) {
+
             if (!isset($batchIDs[$row['batch']])) {
                 $args = array($row['batch'] . ' ' . $naming, 1, 1);
                 if (substr($row['batch'],-2) == " A"){
@@ -150,6 +151,9 @@ class CoopDealsReviewPage extends FanniePage
                     $args[] = $b_end;
                 }
                 list($firstWord) = explode(' ', $args[0]);
+                if ($firstWord == 'GEN') {
+                    $firstWord = 'GEN MERCH';
+                }
                 $args[] = $firstWord;
     
                 $dbc->execute($batchP,$args);

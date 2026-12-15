@@ -31,6 +31,8 @@ class DIExport extends FannieRESTfulPage
                 'SKU',
                 'UPC',
                 'Vendor',
+                'Current Cases',
+                'Current Eaches',
             );
         }
         foreach ($model->find() as $obj) {
@@ -71,7 +73,9 @@ class DIExport extends FannieRESTfulPage
                 $obj->price(),
                 $obj->orderno(),
                 $obj->upc(),
-                $this->vendorCache[$obj->vendorID()]
+                $this->vendorCache[$obj->vendorID()],
+                $obj->cases(),
+                $obj->fraction(),
             );
         } else {
             $unit = $obj->size();

@@ -66,7 +66,7 @@ class PurchasingSearchPage extends FannieRESTfulPage
             case 'UPC':
             default:
                 $query .= ' i.internalUPC=?';
-                $args[] = BarcodeLib::padUPC($this->id);
+                $args[] = is_numeric($this->id) ? BarcodeLib::padUPC($this->id) : $this->id;
                 break;
         }
         if ($start !== '' && $end !== '') {

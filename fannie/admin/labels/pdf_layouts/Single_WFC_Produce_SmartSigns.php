@@ -350,6 +350,46 @@ function generateSingle_WFC_Produce_SmartSigns_label($x, $y, $guide, $width, $he
     //$pdf->Cell($width-22, 10, $lc, 0, 1, 'C', true);
 
     /*
+        Create Blank Slate
+    */
+    $pdf->SetFillColor(255,255,255);
+    $pdf->SetDrawColor(255,255,255);
+    $pdf->Rect($x+50.2, $y+9, 27, 1, 'DF');
+    $pdf->SetFillColor(255,255,255);
+    $pdf->SetDrawColor(255,255,255);
+    /*
+       Sneak A Barcode In 
+    */
+    //$signage = new COREPOS\Fannie\API\item\FannieSignage(array());
+
+    // Fill color needs to be selected to match sign type
+    //$pdf->SetFillColor(65, 72, 80);
+    //$pdf->SetFillColor($rgb[0], $rgb[1], $rgb[2]);
+
+    if ($item['organicLocal']) {
+        $pdf->SetFillColor($rgb[0]-25, $rgb[1]-25, $rgb[2]-25);
+    } elseif ($item['organic']) {
+        $pdf->SetFillColor($rgb[0]-25, $rgb[1]-25, $rgb[2]-25);
+    } elseif ($item['local']) {
+        $pdf->SetFillColor($rgb[0], $rgb[1], $rgb[2]);
+    } else {
+        $pdf->SetFillColor($rgb[0], $rgb[1], $rgb[2]);
+    }
+
+    $signage->drawBarcode($upc, $pdf, 
+        $x+$width-44.5, $y+8.5,
+        array('height'=>1.5, 'width'=>0.25, 'fontsize'=>6.5, 'align'=>'L'));
+    $pdf->SetFillColor(255,255,255);
+    /*
+        Cover Up Numbers
+    */
+    $pdf->SetFillColor(255,255,255);
+    $pdf->SetDrawColor(255,255,255);
+    $pdf->Rect($x+50.2, $y+10, 27, 4, 'DF');
+    $pdf->SetFillColor(255,255,255);
+    $pdf->SetDrawColor(255,255,255);
+
+    /*
         Origins Text
     */
     if (isset($origin) || strlen($mOrigin) > 0 || strlen($cOrigin) > 0 || strlen($formOrigin) > 0) {

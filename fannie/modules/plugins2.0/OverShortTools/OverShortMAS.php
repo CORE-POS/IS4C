@@ -97,6 +97,13 @@ class OverShortMAS extends FannieRESTfulPage {
         '40630' => 'Mercantile',
         );
         $codes = array(
+        'CA' => 11110,
+        'CC' => 13130,
+        'EF' => 13130,
+        'ME' => 13510,
+        'ST' => 13520,
+        'TK' => 11130,
+        'WI' => 13130,
         'CP' => 14100,
         'GD' => 26910,
         'SG' => 26200,
@@ -111,6 +118,7 @@ class OverShortMAS extends FannieRESTfulPage {
         'RB' => 31140,
         'PP' => 12120,
         'TC' => 10730,
+        'WB' => 40110,
         'NCGA' => 43100,
         'Member Discounts' => 43400,
         'Staff Discounts' => 43200,
@@ -184,15 +192,21 @@ class OverShortMAS extends FannieRESTfulPage {
                 $name = isset($names[$w['type']]) ? $names[$w['type']] : $w['name'];
                 $credit = $w['amount'] < 0 ? -1*$w['amount'] : 0;
                 $debit = $w['amount'] > 0 ? $w['amount'] : 0;
+                $extended = str_pad($coding,9,'0',STR_PAD_RIGHT);
+                if ($w['type'] == 'CA' || $w['type'] == 'CC' || $w['type'] == 'EF' || $w['type'] == 'ME' || $w['type'] == 'TK' || $w['type'] == 'WI') {
+                    $extended = $coding . str_pad($store, 2, '0', STR_PAD_LEFT) . '00';
+                } elseif ($w['type'] == 'WB') {
+                    $extended = $coding . str_pad($store, 2, '0', STR_PAD_LEFT) . '60';
+                }
                 $row = array($dateID, $dateStr,
-                    str_pad($coding,9,'0',STR_PAD_RIGHT),
+                    $extended,
                     $credit, $debit, $name);    
                 $records[] = $row;
             }
         }
 
         $discountQ = "SELECT SUM(total) as amount, d.store_id,
-            CASE WHEN staff=1 OR memType IN (1,3) THEN 'Staff Discounts'
+            CASE WHEN staff=1 OR memType IN (1,3,10,11) THEN 'Staff Discounts'
             ELSE 'Member Discounts' END as name
             FROM $dlog AS d WHERE upc='DISCOUNT'
                 AND " . DTrans::isStoreID($store, 'd') . "
@@ -224,7 +238,7 @@ class OverShortMAS extends FannieRESTfulPage {
             WHERE d.trans_type IN ('I','D')
             AND " . DTrans::isStoreID($store, 'd') . "
             AND tdate BETWEEN ? AND ?
-            AND (m.superID > 0 OR department=600)
+            AND (m.superID > 0 OR department IN (600,700))
             AND register_no <> 20
             " . ($mc == 2 ? ' AND register_no <> 40 ' : '') . "
             " . ($mc == 3 ? ' AND register_no = 40 ' : '') . "
@@ -479,6 +493,7 @@ class OverShortMAS extends FannieRESTfulPage {
             AND m.superID = 0
             AND d.department <> 703
             AND d.department <> 600
+            AND d.department <> 700
             AND register_no <> 20
             " . ($mc == 2 ? ' AND register_no <> 40 ' : '') . "
             " . ($mc == 3 ? ' AND register_no = 40 ' : '') . "
@@ -532,14 +547,24 @@ class OverShortMAS extends FannieRESTfulPage {
             $w = $dbc->fetchRow($explorersR);
             $expQty = $w['qty'];
         }
-        $records[] = array(
-            $dateID,
-            $dateStr,
-            '000000000',
-            '0.00',
-            '0.00',
-            'CO-OP EXPLORERS (' . $expQty . ')',
-        );
+        if ($expQty > 0) {
+            $records[] = array(
+                $dateID,
+                $dateStr,
+                '50510' . str_pad($store, 2, '0', STR_PAD_LEFT) . '30',
+                '0.00',
+                sprintf('%.2f', 0.45 * $expQty),
+                'CO-OP EXPLORERS (' . $expQty . ')',
+            );
+            $records[] = array(
+                $dateID,
+                $dateStr,
+                '733300000',
+                sprintf('%.2f', 0.45 * $expQty),
+                '0.00',
+                'CO-OP EXPLORERS (' . $expQty . ')',
+            );
+        }
 
         $miscQ = "SELECT total as amount, description as name,
             trans_num, tdate FROM $dlog AS d WHERE department=703
@@ -625,11 +650,16 @@ class OverShortMAS extends FannieRESTfulPage {
 
         $ret = '';
         $debit = $credit = 0.0;
+        $glNum = FormLib::get('glNum', date('ymd'));
+        $store = FormLib::get('store', 0);
+        $sModel = new StoresModel($this->connection);
+        $sModel->storeID($store);
+        $sModel->load();
+        $prefix = strtoupper(substr($sModel->description(), 0, 1)) . ' ';
         if (FormLib::get_form_value('excel','') === ''){
-            $store = FormLib::get('store', 0);
             $mc = FormLib::get('mercato', 1);
-            $ret .= sprintf('<a href="OverShortMAS.php?startDate=%s&endDate=%s&store=%s&excel=yes&mercato=%d">Download</a>',
-                    $this->startDate, $this->endDate, $store, $mc);
+            $ret .= sprintf('<a href="OverShortMAS.php?startDate=%s&endDate=%s&store=%s&glNum=%s&excel=yes&mercato=%d">Download</a>',
+                    $this->startDate, $this->endDate, $store, $glNum, $mc);
             $ret .= '<table class="table table-bordered small">';
             foreach($records as $r){
                 if (preg_match('/\(\d+-\d+-\d+ \d+-\d+-\d+\)/',$r[5])){
@@ -641,7 +671,7 @@ class OverShortMAS extends FannieRESTfulPage {
                 }
                 $ret .= sprintf('<tr><td>%d</td><td>%s</td><td>%s</td>
                         <td>%.2f</td><td>%.2f</td><td>%s</td></tr>',
-                        $r[0],$r[1],$r[2],$r[3],$r[4],$r[5]);
+                        $glNum,$r[1],$r[2],$r[3],$r[4],$prefix . $r[5]);
                 $debit += $r[3];
                 $credit += $r[4];
             }
@@ -651,7 +681,11 @@ class OverShortMAS extends FannieRESTfulPage {
         }
         else {
             foreach($records as $row){
-                $line = '';
+                $line = 'GJ,';
+                $row[0] = $glNum;
+                $row[3] = sprintf('%.2f', $row[3]);
+                $row[4] = sprintf('%.2f', $row[4]);
+                $row[5] = $prefix . $row[5];
                 foreach($row as $val){
                     $line .= strstr($val,',') ? '"'.$val.'"' : $val;
                     $line .= ',';
@@ -677,6 +711,10 @@ class OverShortMAS extends FannieRESTfulPage {
             <div class="form-group">
                 <label>End Date</label>
                 <input name="endDate" class="form-control date-field" required id="date2" />
+            </div>
+            <div class="form-group">
+                <label>Journal Entry Number</label>
+                <input name="glNum" class="form-control" id="glNum" />
             </div>
             <div class="form-group">
                 <label>Store</label>

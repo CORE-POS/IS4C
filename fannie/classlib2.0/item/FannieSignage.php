@@ -264,6 +264,8 @@ class FannieSignage
                     s.pricePerUnit,
                     s.vendor,
                     p.scale,
+                    p.price_rule_id,
+                    prt.description AS priceRuleType,
                     p.numflag,
                     \'\' AS startDate,
                     \'\' AS endDate,
@@ -279,6 +281,8 @@ class FannieSignage
                     LEFT JOIN vendorItems AS v ON v.upc=p.upc AND v.vendorID=p.default_vendor_id
                     LEFT JOIN vendors AS ven ON ven.vendorID=v.vendorID
                     LEFT JOIN MasterSuperDepts AS m ON m.dept_ID=p.department
+                    LEFT JOIN PriceRules AS pr ON pr.priceRuleID=p.price_rule_id
+                    LEFT JOIN PriceRuleTypes AS prt ON prt.priceRuleTypeID=pr.priceRuleTypeID
                   WHERE s.id=?
                   ORDER BY p.department, s.upc';
         $args = array($this->source_id);
@@ -360,6 +364,8 @@ class FannieSignage
                     \'\' AS pricePerUnit,
                     n.vendorName AS vendor,
                     p.scale,
+                    p.price_rule_id,
+                    prt.description AS priceRuleType,
                     p.numflag,';
         // 22Jul2015 check table compatibility
         if (isset($b_def['datedSigns'])) {
@@ -413,6 +419,8 @@ class FannieSignage
                     LEFT JOIN origins AS o ON p.current_origin_id=o.originID
                     LEFT JOIN departments AS d ON d.dept_no=p.department
                     LEFT JOIN MasterSuperDepts AS m ON m.dept_ID=p.department
+                    LEFT JOIN PriceRules AS pr ON pr.priceRuleID=p.price_rule_id
+                    LEFT JOIN PriceRuleTypes AS prt ON prt.priceRuleTypeID=pr.priceRuleTypeID
                     ';
         if (isset($fs_def['sections'])) {
             $query .= ' LEFT JOIN FloorSectionsListView AS fs ON fs.upc=p.upc AND fs.storeID= ? ';
@@ -482,6 +490,8 @@ class FannieSignage
                     \'\' AS pricePerUnit,
                     n.vendorName AS vendor,
                     p.scale,
+                    p.price_rule_id,
+                    prt.description AS priceRuleType,
                     p.numflag,
                     \'\' AS startDate,
                     \'\' AS endDate,
@@ -497,6 +507,8 @@ class FannieSignage
                     LEFT JOIN vendorItems AS v ON p.upc=v.upc AND p.default_vendor_id=v.vendorID
                     LEFT JOIN origins AS o ON p.current_origin_id=o.originID
                     LEFT JOIN MasterSuperDepts AS m ON m.dept_ID=p.department
+                    LEFT JOIN PriceRules AS pr ON pr.priceRuleID=p.price_rule_id
+                    LEFT JOIN PriceRuleTypes AS prt ON prt.priceRuleTypeID=pr.priceRuleTypeID
                     ';
 
         if (isset($s_def['signCount'])) {
@@ -537,6 +549,8 @@ class FannieSignage
                     \'\' AS pricePerUnit,
                     n.vendorName AS vendor,
                     p.scale,
+                    p.price_rule_id,
+                    prt.description AS priceRuleType,
                     p.numflag,
                     \'\' AS startDate,
                     \'\' AS endDate,
@@ -554,6 +568,8 @@ class FannieSignage
                     LEFT JOIN batchList AS l ON p.upc=l.upc
                     LEFT JOIN batches AS b ON l.batchID=b.batchID
                     LEFT JOIN MasterSuperDepts AS m ON m.dept_ID=p.department
+                    LEFT JOIN PriceRules AS pr ON pr.priceRuleID=p.price_rule_id
+                    LEFT JOIN PriceRuleTypes AS prt ON prt.priceRuleTypeID=pr.priceRuleTypeID
                     ';
 
         if (isset($s_def['signCount'])) {
@@ -597,6 +613,8 @@ class FannieSignage
                     \'\' AS pricePerUnit,
                     n.vendorName AS vendor,
                     p.scale,
+                    p.price_rule_id,
+                    prt.description AS priceRuleType,
                     p.numflag,
                     CASE
                         WHEN t.datedSigns=0 AND t.typeDesc LIKE \'%DISCO%\' THEN \'Discontinued\' 
@@ -611,6 +629,7 @@ class FannieSignage
                     p.unitofmeasure,
                     o.originID,
                     b.batchName,
+                    b.batchType,
                     o.name AS originName,
                     o.shortName AS originShortName,
                     b.transLimit,
@@ -625,6 +644,8 @@ class FannieSignage
                     LEFT JOIN batches AS b ON l.batchID=b.batchID
                     LEFT JOIN batchType AS t ON b.batchType=t.batchTypeID
                     LEFT JOIN MasterSuperDepts AS m ON m.dept_ID=p.department
+                    LEFT JOIN PriceRules AS pr ON pr.priceRuleID=p.price_rule_id
+                    LEFT JOIN PriceRuleTypes AS prt ON prt.priceRuleTypeID=pr.priceRuleTypeID
                     ';
 
         if (isset($s_def['signCount'])) {
@@ -666,6 +687,8 @@ class FannieSignage
                     \'\' AS pricePerUnit,
                     n.vendorName AS vendor,
                     p.scale,
+                    p.price_rule_id,
+                    prt.description AS priceRuleType,
                     p.numflag,
                     CASE
                         WHEN t.datedSigns=0 AND t.typeDesc LIKE \'%DISCO%\' THEN \'Discontinued\' 
@@ -679,6 +702,7 @@ class FannieSignage
                     END AS endDate,
                     p.unitofmeasure,
                     b.batchName,
+                    b.batchType,
                     o.originID,
                     o.name AS originName,
                     o.shortName AS originShortName,
@@ -694,6 +718,8 @@ class FannieSignage
                     LEFT JOIN batches AS b ON l.batchID=b.batchID
                     LEFT JOIN batchType AS t ON b.batchType=t.batchTypeID
                     LEFT JOIN MasterSuperDepts AS m ON m.dept_ID=p.department
+                    LEFT JOIN PriceRules AS pr ON pr.priceRuleID=p.price_rule_id
+                    LEFT JOIN PriceRuleTypes AS prt ON prt.priceRuleTypeID=pr.priceRuleTypeID
                     ';
 
         if (isset($s_def['signCount'])) {

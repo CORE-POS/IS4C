@@ -65,7 +65,7 @@ function WFC_Produce_SmartSigns($data,$offset=0,$showPrice=0)
             $i = 0;
         }
         if ($i == 0) {
-            $pdf = generateWFC_Produce_SmartSigns_label($x, $y, $guide, $width, $height, $pdf, $row, $dbc, $showPrice, $offset, $tagNo, $lc);
+            $pdf = generateWFC_Produce_SmartSigns_label($x, $y, $guide, $width, $height, $pdf, $row, $dbc, $showPrice, $offset, $tagNo, $lc, $upc);
         }  else if ($i % 3 == 0 && $i != 0) {
             $x = $left+$guide;
             $y += $height+$guide;
@@ -76,7 +76,7 @@ function WFC_Produce_SmartSigns($data,$offset=0,$showPrice=0)
         if ($row['uniqid'] == $lastUniq) {
             $tagNo--;
         }
-        $pdf = generateWFC_Produce_SmartSigns_label($x, $y, $guide, $width, $height, $pdf, $row, $dbc, $showPrice, $offset, $tagNo, $lc);
+        $pdf = generateWFC_Produce_SmartSigns_label($x, $y, $guide, $width, $height, $pdf, $row, $dbc, $showPrice, $offset, $tagNo, $lc, $upc);
         $tagNo++;
         $lastUniq = $row['uniqid'];
     }
@@ -84,14 +84,14 @@ function WFC_Produce_SmartSigns($data,$offset=0,$showPrice=0)
     $pdf = $pdf->Output();
 }
 
-function generateWFC_Produce_SmartSigns_label($x, $y, $guide, $width, $height, $pdf, $row, $dbc, $showPrice, $offset, $tagNo, $lc)
+function generateWFC_Produce_SmartSigns_label($x, $y, $guide, $width, $height, $pdf, $row, $dbc, $showPrice, $offset, $tagNo, $lc, $upc)
 {
     $pdf->SetFont('Gill','', 16);
     if (!defined('FPDF_FONTPATH')) {
         define('FPDF_FONTPATH', __DIR__. '/../../../modules/plugins2.0/CoopDealsSigns/noauto/fonts/');
     }
     $signage = new COREPOS\Fannie\API\item\FannieSignage(array());
-    $upc = $row['upc'];
+    //$upc = $row['upc'];
     $price = $row['normal_price'];
 
     $descFontSize = 26;
@@ -356,6 +356,61 @@ function generateWFC_Produce_SmartSigns_label($x, $y, $guide, $width, $height, $
     $pdf->SetXY($x, $y+38);
     $pdf->Cell($width-22, 10, $priceText, 0, 1, 'C', true);
     //$pdf->Cell($width-22, 10, $lc, 0, 1, 'C', true);
+
+
+    // This is requried to print barcodes from LikeCodeBatchSigns
+    if ($upc == 0) {
+        $upcLikeP = $dbc->prepare("SELECT upc FROM upcLike WHERE likeCode = ? LIMIT 1;");
+        $upcLikeR = $dbc->execute($upcLikeP, array($lc));
+        $upcLikeW = $dbc->fetchRow($upcLikeR);
+        $upc = $upcLikeW['upc'];
+    }
+
+    // If $upc Still == 0, then user printing from Manual Signs
+    if ($upc == 0) {
+        $upcs = FormLib::get('upc');
+        $upc = $upcs[$tagNo];
+    }
+
+    /*
+        Create Blank Slate
+    */
+    $pdf->SetFillColor(255,255,255);
+    $pdf->SetDrawColor(255,255,255);
+    $pdf->Rect($x+50.2, $y+9, 27, 1, 'DF');
+    $pdf->SetFillColor(255,255,255);
+    $pdf->SetDrawColor(255,255,255);
+    /*
+       Sneak A Barcode In 
+    */
+    //$signage = new COREPOS\Fannie\API\item\FannieSignage(array());
+
+    // Fill color needs to be selected to match sign type
+    //$pdf->SetFillColor(65, 72, 80);
+    //$pdf->SetFillColor($rgb[0], $rgb[1], $rgb[2]);
+
+    if ($item['organicLocal']) {
+        $pdf->SetFillColor($rgb[0]-25, $rgb[1]-25, $rgb[2]-25);
+    } elseif ($item['organic']) {
+        $pdf->SetFillColor($rgb[0]-25, $rgb[1]-25, $rgb[2]-25);
+    } elseif ($item['local']) {
+        $pdf->SetFillColor($rgb[0], $rgb[1], $rgb[2]);
+    } else {
+        $pdf->SetFillColor($rgb[0], $rgb[1], $rgb[2]);
+    }
+
+    $signage->drawBarcode($upc, $pdf, 
+        $x+$width-44.5, $y+8.5,
+        array('height'=>1.5, 'width'=>0.25, 'fontsize'=>6.5, 'align'=>'L'));
+    $pdf->SetFillColor(255,255,255);
+    /*
+        Cover Up Numbers
+    */
+    $pdf->SetFillColor(255,255,255);
+    $pdf->SetDrawColor(255,255,255);
+    $pdf->Rect($x+50.2, $y+10, 27, 4, 'DF');
+    $pdf->SetFillColor(255,255,255);
+    $pdf->SetDrawColor(255,255,255);
 
     /*
         Origins Text

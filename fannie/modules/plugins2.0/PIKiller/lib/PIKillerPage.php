@@ -68,7 +68,7 @@ class PIKillerPage extends FannieRESTfulPage {
             <a style="margin-left:15px;margin-right:15px;vertical-align: top; color:#6c9;" 
                 href="'.($this->card_no?'PIPatronagePage.php?id='.$this->card_no:'').'">Patronage</a>
             <a style="margin-left:15px;margin-right:15px;vertical-align: top; color:#6c9;" 
-                href="'.($this->card_no?'PIAccessPage.php?id='.$this->card_no:'').'">Access</a>
+                href="'.($this->card_no?'PIAccessPage.php?id='.$this->card_no:'').'">Essentials</a>
             <a style="margin-left:15px;margin-right:15px;vertical-align: top; color:#6c9;" 
                 href="'.($this->card_no?'PIB2BListPage.php?id='.$this->card_no:'').'">B2B</a>
             <a style="margin-left:15px;margin-right:15px;vertical-align: top; color:#6c9;" 

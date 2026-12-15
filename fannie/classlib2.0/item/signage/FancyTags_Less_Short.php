@@ -204,6 +204,23 @@ class FancyTags_Less_Short extends \COREPOS\Fannie\API\item\FannieSignage
         $manualDescs = \FormLib::get('update_desc');
         $manualBrand = \FormLib::get('update_brand');
 
+        $mtP = $dbc->prepare('SELECT p.auto_par
+            FROM MovementTags AS m 
+                INNER JOIN products AS p ON m.upc=p.upc AND m.storeID=p.store_id
+            WHERE m.upc=? AND m.storeID=?');
+        $updateMT = $dbc->prepare('
+            UPDATE MovementTags
+            SET lastPar=?,
+                modified=' . $dbc->now() . '
+            WHERE upc=?
+                AND storeID=?');
+        $row['movementTag'] = $dbc->getValue($mtP, array($row['upc'], $storeID));
+        $mtLength = $storeID == 1 ? 3 : 7;
+        $border = $mtLength == 7 ? 'TBR' : 'TBL';
+        if ($row['movementTag']) {
+            $dbc->execute($updateMT, array(($row['movementTag']*$mtLength), $row['upc'], $storeID));
+        }
+
         $args = array($row['upc']);
         $prep = $dbc->prepare("
             SELECT pu.description, p.scale, p.numflag
@@ -238,7 +255,11 @@ class FancyTags_Less_Short extends \COREPOS\Fannie\API\item\FannieSignage
         if ($superDept == "DELI" && $lb == "/lb") {
             $showPrice = 0;
         }
-        if ($superDept == "DELI" && $dept <= 234 && substr($upc, 0, 3) == "002") {
+        if ($superDept == "DELI" && substr($upc, 0, 3) == "002") {
+            $showPrice = 0;
+        }
+        // do not print price on any scale items for Hillside
+        if ($superDept == "MEAT" && $storeID == 1 && substr($upc, 0, 3) == '002') {
             $showPrice = 0;
         }
         // auto_par multiplier > Hillside Merch Depts = 3, all others = 7

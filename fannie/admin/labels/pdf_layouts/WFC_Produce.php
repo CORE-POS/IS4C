@@ -51,6 +51,7 @@ class WFC_Produce_PDF extends FpdfWithBarcode
 
 function WFC_Produce($data,$offset=0){
 
+$signage = new COREPOS\Fannie\API\item\FannieSignage(array());
 $pdf=new WFC_Produce_PDF('P','mm','Letter'); //start new instance of PDF
 $pdf->Open(); //open new PDF Document
 $pdf->setTagDate(date("m/d/Y"));
@@ -114,9 +115,53 @@ while ($row = $dbc->fetchRow($res)) {
     $origins[$row['upc']] = $row['origin'];
 }
 
+$upcLikeP = $dbc->prepare("SELECT upc FROM upcLike WHERE likeCode = ? LIMIT 1;");
+
+/*
+    Use $offsetIndexes to offset $rowIndex 
+    for rows that utilize the Multiple column
+    (print tag x3 times)
+*/
+$mult = FormLib::get("mult", array());
+$offsetIndexes = array();
+foreach ($mult as $k => $v) {
+    for ($i=$v; $i>0; $i--) {
+        $offsetIndexes[] = $k;
+    }
+}
+
 //cycle through result array of query
 foreach($data as $rowIndex => $row) {
     // extract & format data
+    $upcLikeR = $dbc->execute($upcLikeP, array($row['likeCode']));
+    $upcLikeW = $dbc->fetchRow($upcLikeR);
+    $upc = $upcLikeW['upc'];
+
+    // If $upc Still == 0, then user printing from Manual Signs
+    if ($upc == 0) {
+        $upcs = FormLib::get('upc');
+        $upc = $upcs[$offsetIndexes[$rowIndex]];
+    }
+
+    /*
+       Sneak A Barcode In 
+    */
+    $pdf->SetFillColor(0,0,0);
+    $signage->drawBarcode($upc, $pdf, 
+        $full_x+22, $full_y+25,
+        array('height'=>4, 'width'=>0.25, 'fontsize'=>6.5, 'align'=>'L'));
+    $pdf->SetFillColor(255,255,255);
+    /*
+        Cover Up Numbers
+    */
+    $pdf->SetFillColor(255,255,255);
+    $pdf->SetDrawColor(255,255,255);
+    $pdf->Rect($full_x+22, $full_y+27, 27, 7, 'DF');
+    $pdf->SetFillColor(255,255,255);
+    $pdf->SetDrawColor(255,255,255);
+
+
+
 
     $price = $row['normal_price'];
     $desc = $row['description'];

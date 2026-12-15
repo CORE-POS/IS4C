@@ -65,14 +65,14 @@ class SingleCompact4UpL extends \COREPOS\Fannie\API\item\FannieSignage
         $pdf->SetXY($this->left + ($this->width*$column) + 5, $this->top + ($row*$this->height));
         $pdf->SetFont($this->font, 'B', $this->SMALL_FONT);
         $pdf->Cell($effective_width, 10, strtoupper($item['brand']), 0, 1, 'C');
-        $pdf->SetX($this->left + ($this->width*$column));
+        $pdf->SetX($this->left + ($this->width*$column) + 5);
         $pdf->SetFont($this->font, '', $this->MED_FONT);
         $item['description'] = str_replace("\r", '', $item['description']);
         $item['description'] = preg_replace("/[^\x01-\x7F]/"," ", $item['description']);
         $item['description'] = str_replace("  ", " ", $item['description']);
         $pdf->Cell($effective_width, 6, str_replace("\n", '', $item['description']), 0, 1, 'C');
 
-        $pdf->SetX($this->left + ($this->width*$column));
+        $pdf->SetX($this->left + ($this->width*$column) + 5);
         $pdf->SetFont($this->alt_font, '', $this->SMALLER_FONT);
         $item['size'] = $this->formatSize($item['size'], $item);
         $pdf->Cell($effective_width, 6, $item['size'], 0, 1, 'C');

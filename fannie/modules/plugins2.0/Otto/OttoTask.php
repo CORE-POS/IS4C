@@ -3,8 +3,8 @@
 if (!class_exists('Gohanman\\Otto\\Otto')) {
     include(__DIR__ . '/noauto/Otto.php');
 }
-if (!class_exists('Gohanman\\Otto\\Message')) {
-    include(__DIR__ . '/noauto/Message.php');
+if (!class_exists('Gohanman\\Otto\\MessageV2')) {
+    include(__DIR__ . '/noauto/MessageV2.php');
 }
 
 class OttoTask extends FannieTask
@@ -15,11 +15,12 @@ class OttoTask extends FannieTask
         $settings = $this->config->get('PLUGIN_SETTINGS');
         $url = $settings['OttoStatUrl'];
 
-        $otto = new Gohanman\Otto\Otto($url);
-        $msg = new Gohanman\Otto\Message();
+        //$otto = new Gohanman\Otto\Otto($url);
+        $otto = new Gohanman\Otto\Otto('https://prod-185.westus.logic.azure.com:443/workflows/e6deaa66b4bc4d46bc30fd4e476c27c6/triggers/manual/paths/invoke?api-version=2016-06-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=cIPONESuvuW5OLdt3_8-ELFKw8tN96tU4KwsNHUhZco');
+        $otto = new Gohanman\Otto\Otto('https://default50b3d9b7c41049debc84fa3c802873.62.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/e6deaa66b4bc4d46bc30fd4e476c27c6/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=6B8lLe9JfbJzQujJ-2CZnqY2_-UoR-jomweh-j6yPvc');
         $yesterday = strtotime('yesterday');
         $tdate = date('Y-m-d', $yesterday);
-        $msg->title('Sales for ' . date('D, M jS', $yesterday));
+        $title = ('Sales for ' . date('D, M jS', $yesterday));
 
         // walk back to monday
         $monday = $yesterday;
@@ -92,7 +93,7 @@ class OttoTask extends FannieTask
         $pctGrowth = sprintf('%.1f%%', $growth * 100);
         $body .= '**Organization**: $' . number_format($org) . ' (' . $pctGrowth . ')';
 
-        $msg->body($body);
+        $msg = new Gohanman\Otto\MessageV2($title . "\n\n" . $body);
         var_dump($otto->post($msg));
 
         if (date('N', $yesterday) == 7) {
@@ -102,8 +103,7 @@ class OttoTask extends FannieTask
             $ly = strtotime($lastYear);
             $lyStart = date('Y-m-d', mktime(0, 0, 0, date('n', $ly), date('j',$ly) - 6, date('Y', $ly)));
 
-            $msg = new Gohanman\Otto\Message();
-            $msg->title('Sales for the week of ' . date('D, M jS', strtotime($wkStart)));
+            $title = ('Sales for the week of ' . date('D, M jS', strtotime($wkStart)));
 
             $res = $dbc->execute($prep, array($wkStart, $wkEnd . ' 23:59:59'));
             $body = '';
@@ -121,7 +121,7 @@ class OttoTask extends FannieTask
             $pctGrowth = sprintf('%.1f%%', $growth * 100);
             $body .= '**Organization**: $' . number_format($org) . ' (' . $pctGrowth . ')';
 
-            $msg->body($body);
+            $msg = new Gohanman\Otto\MessageV2($title . "\n\n" . $body);
             var_dump($otto->post($msg));
         }
     }

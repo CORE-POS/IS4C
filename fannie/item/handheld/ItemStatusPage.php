@@ -27,6 +27,9 @@ include(dirname(__FILE__) . '/../../config.php');
 if (!class_exists('FannieAPI')) {
     include(__DIR__ . '/../../classlib2.0/FannieAPI.php');
 }
+if (!class_exists('SmsActivePriceModule')) {
+    include(__DIR__ . '/../../modules/plugins2.0/SMS/SmsActivePriceModule.php');
+}
 
 class ItemStatusPage extends FannieRESTfulPage
 {
@@ -149,6 +152,8 @@ class ItemStatusPage extends FannieRESTfulPage
         global $FANNIE_OP_DB;
         $ret = $this->get_view();
         $upc = BarcodeLib::padUPC($this->id);
+
+        $AP = SmsActivePriceModule::getActivePrice($upc, '');
 
         $ret .= '<hr />';
         $ret .= '<div class="panel panel-default">
@@ -347,6 +352,8 @@ class ItemStatusPage extends FannieRESTfulPage
         }
 
         $ret .= '</div></div>';
+
+        $ret .= $AP;
 
         return $ret;
     }

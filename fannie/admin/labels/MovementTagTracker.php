@@ -641,7 +641,7 @@ HTML;
             INNER JOIN departments AS d ON p.department=d.dept_no
         WHERE p.store_id = ?
             AND inUse = 1
-            AND mast.superID NOT IN (0, 1, 3, 6, $var)
+            AND mast.superID NOT IN (0, 1, 6, $var)
             AND m.lastPar BETWEEN ? AND ?
             AND ((p.auto_par * $var - m.lastPar) > ?
                 OR (p.auto_par * $var - m.lastPar) < ?

@@ -88,7 +88,11 @@ class SingleWfcSmartSigns12UpL extends \COREPOS\Fannie\API\item\signage\SingleCo
             if (!isset($item['smartType']))
                 $item['smartType'] = null;
             if ($bottomImg != 'EXTRAS' && $item['smartType'] != 'CoopDeals') {
-                $pdf->Image($bottomImg, ($left-1)+($width*$column), $top + ($height*$row) + ($height-$top-4) - 8, 62.67);
+                if ($item['basic']) {
+                    $pdf->Image($bottomImg, ($left-1)+($width*$column), $top + ($height*$row) + ($height-$top-4) - 8, 62.67);
+                } else {
+                    $pdf->Image($bottomImg, ($left-1)+($width*$column), $top + ($height*$row) + ($height-$top-4) - 8, 62.67);
+                }
             } else {
                 $pdf->SetFillColor(0xFB, 0xAA, 0x28);
                 $pdf->Rect(($left-1)+($width*$column), $top + ($height*$row) + ($height-$top-10), 62.5, 10, 'F');
@@ -105,7 +109,10 @@ class SingleWfcSmartSigns12UpL extends \COREPOS\Fannie\API\item\signage\SingleCo
             if (strstr($item['batchName'], 'Co-op Deals') && $item['signMultiplier'] == -3) {
                 $bogoImg = __DIR__ . '/noauto/images/bogo-circle.png';
                 $pdf->Image($bogoImg,  ($left) + ($width*$column) + 48, ($top-10) + ($row*$height) - 2, 12, 12);
-            }
+            } else if ($item['basic'] && $item['batchType'] == 1) {
+                $circleImg = __DIR__ . '/noauto/images/Circle-E-3.png';
+                $pdf->Image($circleImg,  ($left) + ($width*$column) + 48, ($top-10) + ($row*$height) - 2, 12, 12);
+            } 
 
             $count++;
             $sign++;
@@ -169,6 +176,10 @@ class SingleWfcSmartSigns12UpL extends \COREPOS\Fannie\API\item\signage\SingleCo
 
         if (strstr($item['batchName'], 'Co-op Deals') && !strstr($item['batchName'], 'TPR') && $item['signMultiplier'] != -3) {
             return 'EXTRAS';
+        } elseif ($item['basic']) {
+            //return __DIR__ . '/noauto/images/basics_bottom_12.png';
+            // with the new thing added:
+            return __DIR__ . '/noauto/images/shelftag-CED-blue-notrans.png';
         } elseif (strstr($item['batchName'], 'Co-op Deals') && !strstr($item['batchName'], 'TPR') && $item['signMultiplier'] == -3) {
             return __DIR__ . '/cd_line_16.png';
         } elseif (isset($item['batchName']) && strstr(strtoupper($item['batchName']), 'FRESH DEALS')) {

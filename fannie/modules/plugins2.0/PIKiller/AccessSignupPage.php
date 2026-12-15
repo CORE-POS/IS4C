@@ -10,8 +10,8 @@ if (!class_exists('AccessDiscountsModel')) {
 
 class AccessSignupPage extends FannieRESTfulPage
 {
-    protected $header = 'Access Signup';
-    protected $title = 'Access Signup';
+    protected $header = 'Essentials Signup';
+    protected $title = 'Essentials Signup';
     public $disoverable = false;
     protected $must_authenticate = true;
     protected $auth_classes = array('editmembers', 'editmembers_csc');
@@ -111,7 +111,7 @@ class AccessSignupPage extends FannieRESTfulPage
 
     protected function get_complete_view()
     {
-        return '<div class="alert alert-success">Owner #' . $this->complete . ' signed up for Access Discount</div>'
+        return '<div class="alert alert-success">Owner #' . $this->complete . ' signed up for Essentials Discount</div>'
             . $this->get_view();
     }
 

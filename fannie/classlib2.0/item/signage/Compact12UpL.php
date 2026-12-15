@@ -95,6 +95,12 @@ class Compact12UpL extends \COREPOS\Fannie\API\item\FannieSignage
             }
         }
 
+        // switching from price rule to numflag for Essentials
+        if ($item['numflag'] & (1 << 20) && $item['batchType'] == 1) {
+            $circleImg = __DIR__ . '/noauto/Circle-E-3.png';
+            $pdf->Image($circleImg,  ($this->left) + ($this->width*$column) + 48, ($this->top-5) + ($row*$this->height) - 2, 12, 12) ;
+        } 
+
         if ($item['originShortName'] != '') {
             $pdf->SetXY($this->left + ($this->width*$column), $this->top + ($this->height*$row) + ($this->height - 31.5));
             $pdf->SetFont($this->alt_font, '', $this->SMALLEST_FONT);
@@ -104,7 +110,11 @@ class Compact12UpL extends \COREPOS\Fannie\API\item\FannieSignage
         if ($this->validDate($item['startDate']) && $this->validDate($item['endDate'])) {
             // intl would be nice
             $datestr = $this->getDateString($item['startDate'], $item['endDate']);
-            $pdf->SetXY($this->left + ($this->width*$column), $this->top + ($this->height*$row) + ($this->height - 42));
+            if (strpos($price, 'FREE') != false || strstr($item['batchName'], 'TPR') !== false) {
+                $pdf->SetXY($this->left + ($this->width*$column), $this->top + ($this->height*$row) + ($this->height - 37));
+            } else {
+                $pdf->SetXY($this->left + ($this->width*$column), $this->top + ($this->height*$row) + ($this->height - 42));
+            }
             $pdf->SetFont($this->alt_font, '', $this->SMALLEST_FONT);
             $pdf->Cell($effective_width, 20, strtoupper($datestr), 0, 1, 'R');
         }
@@ -114,13 +124,24 @@ class Compact12UpL extends \COREPOS\Fannie\API\item\FannieSignage
             $item['nonSalePrice'] = $item['normal_price'];
         }
 
-        if (isset($item['nonSalePrice']) && $item['nonSalePrice'] > $item['normal_price']) {
-            $pdf->SetXY($this->left + ($this->width*$column), $this->top + ($this->height*$row) + ($this->height - 45));
-            $pdf->SetFont($this->alt_font, '', $this->SMALLEST_FONT);
-            $text = sprintf('Regular Price: $%.2f', $item['nonSalePrice']);
-            $pdf->Cell($effective_width, 20, $text, 0, 1, 'L');
-            $pdf->SetXY($this->left + ($this->width*$column), $this->top + ($this->height*$row) + ($this->height - 42));
-            $pdf->Cell($effective_width, 20, $item['upc'], 0, 1, 'L');
+        if (isset($item['nonSalePrice'])) {
+
+            if (strpos($price, 'FREE') != false || strstr($item['batchName'], 'TPR') !== false) {
+                $pdf->SetXY($this->left + ($this->width*$column), $this->top + ($this->height*$row) + ($this->height - 40));
+                $pdf->SetFont($this->alt_font, '', $this->SMALLEST_FONT);
+                $text = sprintf('Regular Price: $%.2f', $item['nonSalePrice']);
+                $pdf->Cell($effective_width, 20, $text, 0, 1, 'L');
+                $pdf->SetXY($this->left + ($this->width*$column), $this->top + ($this->height*$row) + ($this->height - 37));
+                $pdf->Cell($effective_width, 20, $item['upc'], 0, 1, 'L');
+            } else {
+                $pdf->SetXY($this->left + ($this->width*$column), $this->top + ($this->height*$row) + ($this->height - 45));
+                $pdf->SetFont($this->alt_font, '', $this->SMALLEST_FONT);
+                $text = sprintf('Regular Price: $%.2f', $item['nonSalePrice']);
+                $pdf->Cell($effective_width, 20, $text, 0, 1, 'L');
+                $pdf->SetXY($this->left + ($this->width*$column), $this->top + ($this->height*$row) + ($this->height - 42));
+                $pdf->Cell($effective_width, 20, $item['upc'], 0, 1, 'L');
+            }
+
         } else {
             $pdf->SetFont($this->alt_font, '', $this->SMALLEST_FONT);
             $pdf->SetXY($this->left + ($this->width*$column), $this->top + ($this->height*$row) + ($this->height - 42));
@@ -128,9 +149,15 @@ class Compact12UpL extends \COREPOS\Fannie\API\item\FannieSignage
         } 
         
         if (isset($item['locAbbr']) && (!isset($item['transLimit']) || $item['transLimit'] == 0)) {
-            $pdf->SetFont($this->alt_font, '', $this->SMALLEST_FONT);
-            $pdf->SetXY($this->left + ($this->width*$column) + 14, $this->top + ($this->height*$row) + ($this->height - 42));
-            $pdf->Cell($effective_width, 20, " ".$item['locAbbr'], 0, 1, 'L');
+            if (strpos($price, 'FREE') != false || strstr($item['batchName'], 'TPR') !== false) {
+                $pdf->SetFont($this->alt_font, '', $this->SMALLEST_FONT);
+                $pdf->SetXY($this->left + ($this->width*$column) + 14, $this->top + ($this->height*$row) + ($this->height - 37));
+                $pdf->Cell($effective_width, 20, " ".$item['locAbbr'], 0, 1, 'L');
+            } else {
+                $pdf->SetFont($this->alt_font, '', $this->SMALLEST_FONT);
+                $pdf->SetXY($this->left + ($this->width*$column) + 14, $this->top + ($this->height*$row) + ($this->height - 42));
+                $pdf->Cell($effective_width, 20, " ".$item['locAbbr'], 0, 1, 'L');
+            }
         }
 
         return $pdf;

@@ -69,6 +69,8 @@ class StaffArAutoTask extends FannieTask
             $mail->addAddress('skvale@wholefoods.coop');
             $mail->addAddress('andy@wholefoods.coop');
             $mail->addAddress('sdzikonski@wholefoods.coop');
+            $mail->addAddress('manderson@wholefoods.coop');
+            $mail->addAddress('rkajer@wholefoods.coop');
             $mail->Subject = 'Payroll Deductions for ' . $next;
             $mail->Body = 'Data file attached';
             $mail->addStringAttachment(

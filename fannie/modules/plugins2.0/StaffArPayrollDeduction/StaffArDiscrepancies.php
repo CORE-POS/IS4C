@@ -21,7 +21,7 @@ class StaffArDiscrepancies extends FannieRESTfulPage
         $hasBalR = $this->connection->query("
             SELECT c.CardNo, c.LastName, c.FirstName
             FROM custdata AS c
-            WHERE memType IN (3,9)
+            WHERE memType IN (3,9,10,11)
                 AND Balance > 0
                 AND personNum=1
                 AND CardNo NOT IN (
@@ -36,7 +36,7 @@ class StaffArDiscrepancies extends FannieRESTfulPage
         $nonStaffR = $this->connection->query("
             SELECT c.CardNo, c.LastName, c.FirstName
             FROM custdata AS c
-            WHERE memType NOT IN (3,9)
+            WHERE memType NOT IN (3,9,10,11)
                 AND personNum=1
                 AND CardNo IN (
                 SELECT card_no FROM " . FannieDB::fqn('StaffArAccounts', 'plugin:StaffArPayrollDB') . "

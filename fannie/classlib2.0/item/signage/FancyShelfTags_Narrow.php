@@ -283,7 +283,7 @@ class FancyShelftags_Narrow extends \COREPOS\Fannie\API\item\FannieSignage
 
         /* UPC / PLU Barcode */
         if ($showBarcode == 1 ) {
-            $pdf->SetFillColor(0,0,0);
+            $pdf->SetFillColor(195, 195, 195);
             $pdf = $this->drawBarcode($upc, $pdf, $x + 9, $y, array());
             $pdf->SetFillColor(255,255,255);
 
@@ -408,7 +408,7 @@ class FancyShelftags_Narrow extends \COREPOS\Fannie\API\item\FannieSignage
         /*
             Create Guide-Lines
         */ 
-        $pdf->SetFillColor(155, 155, 155);
+        $pdf->SetFillColor(0, 0, 0);
         // vertical 
         $pdf->SetXY($width+$x, $y);
         $pdf->Cell($guide, $height+$guide, '', 0, 1, 'C', true);

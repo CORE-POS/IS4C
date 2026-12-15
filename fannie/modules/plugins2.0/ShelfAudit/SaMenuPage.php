@@ -80,9 +80,6 @@ a[type="submit"] {
     href="SaItemList.php" />Quick List</a>
 <hr />
 <a class="btn btn-default btn-lg" type="submit"
-    href="SaItemListKehe.php" />Quick List (Kehe & CPW ed.)</a>
-<hr />
-<a class="btn btn-default btn-lg" type="submit"
     href="../../../item/handheld/ItemStatusPage.php" />Price Check</a>
 <hr />
 <a class="btn btn-default btn-lg" type="submit"
@@ -105,7 +102,13 @@ a[type="submit"] {
     href="../../../modules/plugins2.0/SMS/scan/ScannerSMS.php" />Corey's Build List</a>
 <hr />
 <a class="btn btn-default btn-lg" type="submit"
+    href="../../../modules/plugins2.0/SMS/scan/FSL.php" />FSL Build List</a>
+<hr />
+<a class="btn btn-default btn-lg" type="submit"
     href="../../../modules/plugins2.0/SMS/scan/BatchCheckScannerSMS.php" />New Batch Check</a>
+<hr />
+<a class="btn btn-default btn-lg" type="submit"
+    href="SaFullPage.php" />Inventory w/ Zebra Scanner</a>
 <hr />
 <a class="btn btn-default btn-lg" type="submit"
     href="http://10.11.11.250:8000/mfloor/index-zebra.html" />mFloor Hillside</a>
@@ -114,9 +117,10 @@ a[type="submit"] {
     href="http://10.22.22.250:8000/mfloor/index-zebra.html" />mFloor Denfeld</a>
 <hr />
 <a class="btn btn-default btn-lg" type="submit"
-    href="../../../../../Scannie/content/Home/Home.php" />Scannie</a>
+    href="../../../modules/plugins2.0/SMS/scan/BatchCheckScannerSmsAlt.php" />Alt (low signal) Batch Check</a>
+<hr />
 <a class="btn btn-default btn-lg" type="submit"
-    href="../../../modules/plugins2.0/ShelfAudit/SaHandheldPageV2.php" />IT Test</a>
+    href="../../../modules/plugins2.0/SMS/scan/Alt_ScannerSMS.php" />Alt (low signal) C-Build List</a>
 <hr />
 {$wfcTools[1]}
 </p>

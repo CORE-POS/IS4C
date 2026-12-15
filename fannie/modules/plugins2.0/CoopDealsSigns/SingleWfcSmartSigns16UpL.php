@@ -92,14 +92,21 @@ class SingleWfcSmartSigns16UpL extends \COREPOS\Fannie\API\item\signage\SingleCo
                 $pdf->Cell(15, 6, 'extra 10%', 0, 0);
                 $pdf->SetTextColor(0, 0, 0);
             } else {
-                $pdf->Image($bottomImg, ($left-2)+($width*$column), $top + ($height*$row) + ($height-$top-2) - 4, $width-6);
+                if ($item['basic']) {
+                    $pdf->Image($bottomImg, ($left-2)+($width*$column), $top + ($height*$row) + ($height-$top-2) - 8, $width-6);
+                } else {
+                    $pdf->Image($bottomImg, ($left-2)+($width*$column), $top + ($height*$row) + ($height-$top-2) - 4, $width-6);
+                }
             }
 
             // if sale is new NCG BOGO
             if (strstr($item['batchName'], 'Co-op Deals') && $item['signMultiplier'] == -3) {
                 $bogoImg = __DIR__ . '/noauto/images/bogo-circle.png';
                 $pdf->Image($bogoImg,  ($left-1) + ($width*$column) + 37  , ($top-19) + ($row*$height) + 8, 8, 8);
-            }
+            } else if ($item['basic'] && $item['batchType'] == 1) {
+                $circleImg = __DIR__ . '/noauto/images/Circle-E-3.png';
+                $pdf->Image($circleImg,  ($left-1) + ($width*$column) + 37  , ($top-19) + ($row*$height) + 8, 8, 8);
+            } 
 
             $count++;
             $sign++;
@@ -163,6 +170,10 @@ class SingleWfcSmartSigns16UpL extends \COREPOS\Fannie\API\item\signage\SingleCo
 
         if (strstr($item['batchName'], 'Co-op Deals') && !strstr($item['batchName'], 'TPR') && $item['signMultiplier'] != -3) {
             return 'EXTRAS';
+        } elseif ($item['basic']) {
+            //return __DIR__ . '/noauto/images/basics_bottom_12.png';
+            // with the new thing added:
+            return __DIR__ . '/noauto/images/shelftag-CED-blue-notrans.png';
         } elseif (strstr($item['batchName'], 'Co-op Deals') && !strstr($item['batchName'], 'TPR') && $item['signMultiplier'] == -3) {
             return __DIR__ . '/cd_line_16.png';
         } elseif (isset($item['batchName']) && strstr(strtoupper($item['batchName']), 'FRESH DEALS')) {

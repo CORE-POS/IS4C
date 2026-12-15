@@ -254,7 +254,7 @@ class RpImportCsv extends FannieRESTfulPage
             case 292:
                 return $info['alberts'];
             case 293:
-                return $info['cpw'];
+                return $info['cpwSKU'] . ':' . $info['cpw'];
             case 136:
                 return $info['rdwSKU'] . ':' . $info['rdw'];
             case 1:
@@ -480,6 +480,7 @@ if (php_sapi_name() == 'cli' && basename($_SERVER['PHP_SELF']) == basename(__FIL
                 $otherData[$lc]['cost'] = str_replace('$', '', $data[2]);
                 $otherData[$lc]['primary'] = $data[5];
                 $otherData[$lc]['secondary'] = $data[6];
+                $otherData[$lc]['cpwSKU'] = $data[18];
             }
 
         }

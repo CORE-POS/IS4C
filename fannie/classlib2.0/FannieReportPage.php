@@ -1164,6 +1164,9 @@ class FannieReportPage extends FanniePage
         $item = preg_replace("/(\d) *%$/","$1",$item);
         // 1,000 -> 1000
         $item = preg_replace("/(\d),(\d\d\d)/","$1$2",$item);
+        if (!is_numeric($item) && isset($item[0]) && $item[0] == '-') {
+            $item = "'" . $item;
+        }
 
         return FileData::excelNoFormula($item);
     }

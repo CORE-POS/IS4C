@@ -47,7 +47,7 @@ if SITE_LOGIN == "" or SITE_PASSWD == "" or ACCOUNT == "":
 #############################################
 def init_driver():
     chrome_opts = webdriver.ChromeOptions()
-    chrome_opts.add_argument("--headless")
+    #chrome_opts.add_argument("--headless")
     chrome_opts.add_argument("window-size=1400,1000")
     chrome_opts.add_experimental_option("prefs", { "download.default_directory": TMP_DIR })
     driver = webdriver.Chrome(chrome_options=chrome_opts)
@@ -133,7 +133,7 @@ for (var i=0; i < divs.length; i++) {
     driver.get("https://www.myunfi.com/download-center");
     time.sleep(5)
     download_js = """
-var buttons = document.querySelectorAll('div[title="Download"]');
+var buttons = document.querySelectorAll('div[aria-label="Download"]');
 for (var i = 0; i < buttons.length; i++) {
     buttons[i].click();
 }
@@ -147,7 +147,7 @@ except Exception as e:
     print(e)
     traceback.print_exc()
     exit_code = 1
-    print "Getting final screenshot"
+    print("Getting final screenshot")
     driver.get_screenshot_as_file("error.png")
 
 driver.quit()

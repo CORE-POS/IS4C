@@ -384,6 +384,7 @@ HTML;
 
     function get_view()
     {
+        //return '';
         ob_start();
         $store = COREPOS\Fannie\API\lib\Store::getIdByIp();
         if (isset($this->hasQty)) {

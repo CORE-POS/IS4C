@@ -455,7 +455,8 @@ class OrderItemLib
         $prep = $dbc->prepare('
             SELECT d.type,
                 d.amount,
-                c.Type AS cType
+                c.Type AS cType,
+                c.memType AS memType
             FROM ' . $table . ' AS d
                 INNER JOIN custdata AS c ON c.memType=d.memType
             WHERE c.CardNo=?
@@ -467,6 +468,7 @@ class OrderItemLib
                 'type' => $res['type'],
                 'amount' => $res['amount'],
                 'isMember' => $res['cType'] == 'PC' ? true : false,
+                'memType' => $res['memType'],
             );
         } else {
             return $default;

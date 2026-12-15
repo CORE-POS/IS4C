@@ -220,6 +220,7 @@ CSS;
 
     protected function get_view()
     {
+        return '';
         $super = FormLib::get('super', -999);
         $section = FormLib::get('section', 0);
         $backstock = !$section ? 'checked' : 0;

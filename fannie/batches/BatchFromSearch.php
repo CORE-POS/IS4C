@@ -315,9 +315,9 @@ class BatchFromSearch extends FannieRESTfulPage
     </div>
     <button type="submit" class="btn btn-default" onclick="markDown(\$('#mdPercent').val()); return false;">Go</button>
     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-    <label>or</label>
+    <label>or</label>&nbsp;
     <div class="input-group">
-        <span class="input-group-addon">\$</span>
+        <span class="input-group-addon">\$X Off</span>
         <input type="text" id="mdDollar" class="form-control" value="0.00" onchange="discount(this.value);" />
     </div>
     <button type="submit" class="btn btn-default" onclick="discount(\$('#mdDollar').val()); return false;">Go</button>

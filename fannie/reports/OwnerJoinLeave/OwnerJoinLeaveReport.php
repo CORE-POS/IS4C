@@ -187,7 +187,7 @@ class OwnerJoinLeaveReport extends FannieReportPage
             $args[1],
         );
         if ($this->config->COOP_ID == 'WFC_Duluth') {
-            $ts = mktime(0, 0, 0, 6, 30, 2025);
+            $ts = mktime(0, 0, 0, 6, 29, 2026);
             $ytdArgs = array(
                 date('Y-m-d', $ts),
                 $args[1],
@@ -248,7 +248,7 @@ class OwnerJoinLeaveReport extends FannieReportPage
             array_unshift($data, array(
                 'Annual Fran Skinner Goal',
                 null,
-                '105',
+                '103',
                 '',
                 null,
                 null,
@@ -290,7 +290,7 @@ class OwnerJoinLeaveReport extends FannieReportPage
                 'Annual New Equity Goal',
                 null,
                 null,
-                '56,600',
+                '56,160',
                 null,
                 null,
                 null,
@@ -298,7 +298,7 @@ class OwnerJoinLeaveReport extends FannieReportPage
             array_unshift($data, array(
                 'Annual New Owner Goal',
                 null,
-                '650',
+                '644',
                 '',
                 null,
                 null,

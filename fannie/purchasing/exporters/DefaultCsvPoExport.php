@@ -42,7 +42,7 @@ class DefaultCsvPoExport
         return ob_get_clean();
     }
 
-    public function export_order($id)
+    public function export_order($id, $withCost=false)
     {
         global $FANNIE_OP_DB;
         $dbc = FannieDB::get($FANNIE_OP_DB);
@@ -60,13 +60,22 @@ class DefaultCsvPoExport
 
         echo '"'.$vendor->vendorName().'",Order Date,'.date('Y-m-d')."\r\n";
         echo "\r\n";
-        echo "SKU,\"Order Qty (Cases)\",\"Case Size\",\"Total Units\",\"Unit Size\",Description\r\n";
+        echo "SKU,\"Order Qty (Cases)\",\"Case Size\",\"Total Units\",\"Unit Size\","
+            . ($withCost ? "\"Qty Received\",\"Unit Cost\",\"Invoice Number\",\"Invoice Date\"," : '')
+            . "Description\r\n";
         foreach ($items->find() as $obj) {
             echo trim($obj->sku()).',';
             echo $obj->quantity().',';
             echo '"'.$obj->caseSize().'",';
             echo '"'.(is_numeric($obj->caseSize()) ? $obj->caseSize()*$obj->quantity() : $obj->quantity()).'",';
             echo '"'.$obj->unitSize().'",';
+            if ($withCost) {
+                $receivedCases = $obj->receivedQty() / $obj->caseSize();
+                echo $receivedCases . ',';
+                echo ($obj->receivedTotalCost() / $receivedCases) . ',';
+                echo $order->vendorInvoiceID() . ',';
+                echo $obj->receivedDate() . ',';
+            }
             echo '"'.$obj->description().'",';
             echo "\r\n";
         }

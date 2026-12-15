@@ -229,8 +229,9 @@ class ManualSignsPage extends FannieRESTfulPage
         }
         $offset = '';
         $clearBtn = '';
-        if ((FormLib::get('queueID') == 6 || FormLib::get('queueID')  == 1042) && $this->config->get('COOP_ID') == 'WFC_Duluth') {
-            $mods = array('Legacy:WFC Produce SmartSigns','Produce4UpP', 'Produce4UpSingle', 'Legacy:WFC Produce', 'Legacy:WFC Produce Single');
+        if ((FormLib::get('queueID') == 6 || FormLib::get('queueID')  == 1042 || FormLib::get('queueID')  == 29) && $this->config->get('COOP_ID') == 'WFC_Duluth') {
+            $mods = array('Legacy:WFC Produce SmartSigns','Produce4UpP', 'Produce4UpSingle', 'Legacy:WFC Produce',
+                'Legacy:Single WFC Produce', 'Legacy:Single WFC Produce SmartSigns');
             $offset = 'checked';
             $clearBtn = '<a href="ManualSignsPage.php?_method=delete&id=' . FormLib::get('queueID') . '"
                 class="btn btn-default pull-right">Clear Queue</a>';
@@ -265,7 +266,7 @@ $('tr.item-row').each(function(){
     }
 });
 JAVASCRIPT;
-        $ret .= ' | <label><a id="clone-trs" onclick="'.$jsCloneBtn.'">Duplicate Rows</a></label>';
+        //$ret .= ' | <label><a id="clone-trs" onclick="'.$jsCloneBtn.'">Duplicate Rows</a></label>';
         $ret .= ' | <label>Signs Override</label>:&nbsp; <input type="checkbox" class="smartOverride" name="CoopDeals" id="smartCoopDealOverr" value=1> <label for="smartCoopDealOverr">Coop Deals</label> |';
         $ret .= '&nbsp; <input type="checkbox" class="smartOverride" name="ChaChing" id="smartChaChingOverr" > <label for="smartChaChingOverr" value=1>Cha-Ching!</label> |';
         $ret .= '&nbsp; <input type="checkbox" class="smartOverride" name="FreshDeals" id="smartFreshDealOverr" > <label for="smartFreshDealOverr" value=1>Fresh Deals</label>&nbsp;|';
@@ -276,16 +277,22 @@ JAVASCRIPT;
         $ret .= '&nbsp; <input type="checkbox" class="smartOverride" name="Organic" id="smartOrganicOverr" > <label for="smartOrganicOverr" value=1>Organic</label>&nbsp;|';
         $ret .= '&nbsp; <input type="checkbox" class="smartOverride" name="OrganicLocal" id="smartOrganicLocalOverr" > <label for="smartOrganicLocalOverr" value=1>Organic Local</label>';
 
+        $ret .= '&nbsp; <input type="checkbox" class="smartOverride" name="CoopBasics" id="smartCoopBasicsOverr" > <label for="smartCoopBasicsOverr" value=1>Coop Basics</label>';
+
 
         if ($this->config->get('COOP_ID') == 'WFC_Duluth') {
             $ret .= '<span>';
-            $ret .= '<div><label style="cursor: pointer;" data-toggle="collapse" data-target="#thc-js-methods">Get & Set Price Functions</label></div>';
+            $ret .= '<br/><br/><div><label style="cursor: pointer;" data-toggle="collapse" data-target="#thc-js-methods" class="btn btn-default">Show Price Functions</label></div>';
             $ret .= '<div class="collapse" id="thc-js-methods">';
-            $ret .= '<p>Fil in the blanks with Lane-Side POS prices (will use future sale price if set)</p>';
-            $ret .= '<div><input class="lanePriceFx" type="checkbox" id="thc-sale-single-price" /> <label for="thc-sale-single-price">Get Lane <span style="color: green;">Sale</span> (Single) Prices</label></div>';
-            $ret .= '<div><input class="lanePriceFx" type="checkbox" id="thc-sale-pkg-price" /> <label for="thc-sale-pkg-price">Get Lane  <span style="color: green;">Sale</span> (PKG) Prices</labe></div>';
-            $ret .= '<div><input class="lanePriceFx" type="checkbox" id="thc-normal-pkg-price" /> <label for="thc-normal-pkg-price">Get Lane Normal PKG Prices</labe></div>';
-            $ret .= '<div><input class="lanePriceFx" type="checkbox" id="thc-normal-price" /> <label for="thc-normal-price">Get Lane Normal Prices</labe></div>';
+            $ret .= '<br/><p>Fill in Price columns with Lane-Side POS prices (will use <i>future</i> sale prices if they exist)</p>';
+            $ret .= '<div><input class="lanePriceFx" type="checkbox" id="thc-normal-price" /> <label for="thc-normal-price">Normal Price</labe></div>';
+            $ret .= '<div><input class="lanePriceFx" type="checkbox" id="thc-sale-single-price" /> <label for="thc-sale-single-price"><span style="color: green;">Sale</span> Price</label></div>';
+            /*
+                commenting out 2026-11-30. these are helpful if using packapge price (4 for x). WFC is currently not using package prices. 
+
+            $ret .= '<div><input class="lanePriceFx" type="checkbox" id="thc-sale-pkg-price" /> <label for="thc-sale-pkg-price"><span style="color: green;">Sale</span> (PKG) Price</labe></div>';
+            $ret .= '<div><input class="lanePriceFx" type="checkbox" id="thc-normal-pkg-price" /> <label for="thc-normal-pkg-price">Normal PKG Price</labe></div>';
+            */
             $ret .= '</div>';
             $ret .= '</span>';
         }
@@ -303,6 +310,7 @@ JAVASCRIPT;
 $('.exc').on('change', function(){
     let checked = $(this).is(':checked');
     if (checked === true) {
+        $(this).closest('tr').find('.upc').attr('disabled', true);
         $(this).closest('tr').find('.input-description').attr('disabled', true);
         $(this).closest('tr').find('.input-brand').attr('disabled', true);
         $(this).closest('tr').find('.input-price').attr('disabled', true);
@@ -313,6 +321,7 @@ $('.exc').on('change', function(){
         $(this).closest('tr').find('.input-end').attr('disabled', true);
         $(this).closest('tr').find('.mult').attr('disabled', true);
     } else {
+        $(this).closest('tr').find('.upc').attr('disabled', false);
         $(this).closest('tr').find('.input-description').attr('disabled', false);
         $(this).closest('tr').find('.input-brand').attr('disabled', false);
         $(this).closest('tr').find('.input-price').attr('disabled', false);

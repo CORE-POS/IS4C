@@ -254,17 +254,25 @@ function generateHerbNsingleSpiceLabel($x, $y, $guide, $width, $height, $pdf, $r
 
     $pdf->SetFillColor(0,0,0);
     // PLU Barcode
-    $pdf->EAN13($width-40.5, $y+49,substr($upc, -3),4,.25);  //generate barcode and place on label
+    //$pdf->EAN13($width-40.5, $y+49,substr($upc, -3),4,.25);  //generate barcode and place on label
+    $signage->drawBarcode(substr($upc, -3), $pdf, $width-35.5, $y+49, array('height'=>4, 'width'=>0.25, 'fontsize'=>6.5, 'align'=>'L'));
+    //$signage->drawBarcode(substr($upc, -3), $pdf, $x+$width-50, $y+49, array('height'=>4, 'width'=>0.25, 'fontsize'=>6.5, 'align'=>'L'));
     // SKU Barcode
     //$pdf->EAN13($x+5, $y+51,$sku,4,.25);  //generate barcode and place on label
     if (strlen($sku) < 9) {
+        //$signage->drawBarcode($sku, $pdf, $x+$width-90, $y+49, array('height'=>4, 'width'=>0.25, 'fontsize'=>6.5, 'align'=>'L'));
+    //    $signage->drawBarcode($sku, $pdf, $x+5, $y+49, array('height'=>4, 'width'=>0.25, 'fontsize'=>6.5, 'align'=>'L'));
+
+        $sku = str_pad($sku, 7, "0", STR_PAD_LEFT);
+        $pdf->Code39($x+5, $y+49, $sku, true, false, 0.2, 4.5, false);
+
         // if len of str too long, don't print as it will not fit
         if (class_exists('Image_Barcode2')) {
-            $img = Image_Barcode2::draw($sku, 'code128', 'png', false, 20, 1, false);
-            $file = tempnam(sys_get_temp_dir(), 'img') . '.png';
-            imagepng($img, $file);
-            $pdf->Image($file, $x-2, $y+47);
-            unlink($file);
+            //$img = Image_Barcode2::draw($sku, 'code128', 'png', false, 20, 1, false);
+            //$file = tempnam(sys_get_temp_dir(), 'img') . '.png';
+            //imagepng($img, $file);
+            //$pdf->Image($file, $x-2, $y+47);
+            //unlink($file);
         }
     }
 
@@ -331,6 +339,12 @@ function generateHerbNsingleSpiceLabel($x, $y, $guide, $width, $height, $pdf, $r
     $pdf->SetFillColor($rgb[0], $rgb[1], $rgb[2]);
     // organic labels (151,210,61)
 
+    /*** white out ***/
+    $pdf->SetFillColor(255,255,255);
+    $pdf->Rect($x+5, $y+54, 20, 4, 'F');
+    $pdf->Rect($width-35.5, $y+54, 20, 4, 'F');
+    $pdf->SetFillColor($rgb[0], $rgb[1], $rgb[2]);
+
     // top border (for back label only)
     $pdf->Rect($x+94, $y+2.59, $width-16, 2, 'DF');
 
@@ -347,14 +361,8 @@ function generateHerbNsingleSpiceLabel($x, $y, $guide, $width, $height, $pdf, $r
     $pdf->Rect($x+$width-21+97, $y+4, 2, 55, 'DF');
 
     $pdf->SetFillColor(255,255,255);
-    // cover up numerical part of barcodes
-    //$pdf->SetFillColor(255,0,0); 
-    $pdf->Rect($x+1.5, $y+46, 44, 6.1, 'F');
-    $pdf->Rect($x+1.5, $y+52, 44, 2, 'F');
 
-    //$pdf->SetFillColor(255,255,255);
-
-    $pdf->Rect($width-40.5, $y+48.9, 25, 2.1, 'F');
+    //$pdf->Rect($width-40.5, $y+48.9, 25, 2.1, 'F');
 
     // Redo Back Border for Single Signs
     //$pdf->Rect($x-1, $y+70, $width-18, 56, 'DF');

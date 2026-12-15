@@ -139,21 +139,39 @@ class Compact16UpP extends \COREPOS\Fannie\API\item\FannieSignage
             $pdf->Cell($effective_width, 6, strtoupper($datestr), 0, 1, 'R');
         }
 
-        if ($item['originShortName'] != '' || (isset($item['nonSalePrice']) && $item['nonSalePrice'] > $item['normal_price'])) {
+        if ($item['originShortName'] != '' || (isset($item['nonSalePrice']))) {
             $pdf->SetXY($this->left + ($this->width*$column), $this->top + ($this->height*$row) + ($this->height - $this->top - 15));
             $pdf->SetFont($this->alt_font, '', $this->SMALLEST_FONT);
             $text = ($item['originShortName'] != '') ? $item['originShortName'] : sprintf('Regular Price: $%.2f', $item['nonSalePrice']);
             $pdf->Cell($effective_width, 6, $text, 0, 1, 'L');
         }
 
+        // Un-comment to print UPCs
+        //$pdf->SetXY($this->left + ($this->width*$column), $this->top + ($this->height*$row) + ($this->height - $this->top - 17));
+        //$pdf->Cell($effective_width, 6, $item['upc'], 0, 1, 'L');
+
         if (isset($item['locAbbr'])) {
             //$pdf->SetFont($this->alt_font, '', $this->SMALLEST_FONT);
             //$pdf->SetXY($this->left + ($this->width*$column) + 14, $this->top + ($this->height*$row) + ($this->height - 33));
             //$pdf->Cell($effective_width, 20, " ".$item['locAbbr'], 0, 1, 'L');
-            $pdf->SetXY($this->left + ($this->width*$column) + 20, $this->top + ($this->height*$row) + ($this->height - $this->top - 15));
-            $pdf->SetFont($this->alt_font, '', $this->SMALLEST_FONT);
-            $pdf->Cell($effective_width, 6, $item['locAbbr'], 0, 1, 'L');
+            if (strpos($price, 'FREE') != false) {
+                $pdf->SetXY($this->left + ($this->width*$column) + 20, $this->top + ($this->height*$row) + ($this->height - $this->top - 15));
+                $pdf->SetFont($this->alt_font, '', $this->SMALLEST_FONT);
+                $pdf->Cell($effective_width, 6, $item['locAbbr'], 0, 1, 'L');
+            } else {
+                $pdf->SetXY($this->left + ($this->width*$column) + 20, $this->top + ($this->height*$row) + ($this->height - $this->top - 15));
+                $pdf->SetFont($this->alt_font, '', $this->SMALLEST_FONT);
+                $pdf->Cell($effective_width, 6, $item['locAbbr'], 0, 1, 'L');
+            }
         }
+
+        if (isset($item['batchName']) && strstr($item['batchName'], 'Co-op Deals') && $item['signMultiplier'] == -3) {
+            //$bogoImg = __DIR__ . '/noauto/images/bogo-circle.png';
+            //$pdf->Image($bogoImg,  ($left-1) + ($width*$column) + 37  , ($top-19) + ($row*$height) + 8, 8, 8);
+        } else if ($item['numflag'] & (1<<20) && $item['batchType'] == 1) {
+            $circleImg = __DIR__ . '/noauto/Circle-E-3.png';
+            $pdf->Image($circleImg, ($this->left-1) + ($this->width*$column) + 37  , ($this->top-12) + ($row*$this->height) + 8, 8, 8);
+        } 
 
         return $pdf;
     }

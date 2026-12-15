@@ -400,35 +400,35 @@ class SignFromSearch extends \COREPOS\Fannie\API\FannieReadOnlyPage
             $ret .= $ShowPriceToggleHTML;
         if (FormLib::get('signmod') == 'Legacy:New WFC Deli Regular')  {
             $ret .= $ShowPriceToggleHTML;
-            $ret .= $ShowBarcodeToggleHTML;
+            //$ret .= $ShowBarcodeToggleHTML;
         }
         if (FormLib::get('signmod') == 'Legacy:New WFC Deli Narrow') {
             $ret .= $ShowPriceToggleHTML;
-            $ret .= $ShowBarcodeToggleHTML;
+            //$ret .= $ShowBarcodeToggleHTML;
         }
         if (FormLib::get('signmod') == 'Legacy:New WFC Deli Short') {
             $ret .= $ShowPriceToggleHTML;
-            $ret .= $ShowBarcodeToggleHTML;
+            //$ret .= $ShowBarcodeToggleHTML;
         }
         if (FormLib::get('signmod') == 'Legacy:New WFC Deli SquareTags') {
             $ret .= $ShowPriceToggleHTML;
-            $ret .= $ShowBarcodeToggleHTML;
+            //$ret .= $ShowBarcodeToggleHTML;
         }
         if (FormLib::get('signmod') == 'COREPOS\Fannie\API\item\signage\FancyShelfTags') {
             $ret .= $ShowPriceToggleHTML;
-            $ret .= $ShowBarcodeToggleHTML;
+            //$ret .= $ShowBarcodeToggleHTML;
         }
         if (FormLib::get('signmod') == 'COREPOS\Fannie\API\item\signage\FancyShelfTags_Short') {
             $ret .= $ShowPriceToggleHTML;
-            $ret .= $ShowBarcodeToggleHTML;
+            //$ret .= $ShowBarcodeToggleHTML;
         }
         if (FormLib::get('signmod') == 'COREPOS\Fannie\API\item\signage\FancyShelfTags_Narrow') {
             $ret .= $ShowPriceToggleHTML;
-            $ret .= $ShowBarcodeToggleHTML;
+            //$ret .= $ShowBarcodeToggleHTML;
         }
         if (FormLib::get('signmod') == 'COREPOS\Fannie\API\item\signage\FancyShelfTags_NarrowShort') {
             $ret .= $ShowPriceToggleHTML;
-            $ret .= $ShowBarcodeToggleHTML;
+            //$ret .= $ShowBarcodeToggleHTML;
         }
         $ret .= '</div>';
         $ret .= '<hr />';

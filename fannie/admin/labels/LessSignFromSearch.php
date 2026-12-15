@@ -310,8 +310,8 @@ class LessSignFromSearch extends \COREPOS\Fannie\API\FannieReadOnlyPage
             'COREPOS-Fannie-Plugin-CoopDealsSigns-SingleWfcSmartSigns16UpL',
             //'COREPOS-Fannie-API-item-signage-SingleCompact16UpL',
             'COREPOS-Fannie-API-item-signage-SingleCompact4UpL',
-            'COREPOS-Fannie-API-item-signage-FancyTags_Less',
-            'COREPOS-Fannie-API-item-signage-FancyTags_Less_Narrow',
+            //'COREPOS-Fannie-API-item-signage-FancyTags_Less',
+            //'COREPOS-Fannie-API-item-signage-FancyTags_Less_Narrow',
             'COREPOS-Fannie-API-item-signage-FancyTags_Less_NarrowShort',
             'COREPOS-Fannie-API-item-signage-FancyTags_Less_Short',
         );
@@ -332,7 +332,9 @@ class LessSignFromSearch extends \COREPOS\Fannie\API\FannieReadOnlyPage
             'Single New WFC Deli SquareTags',
             'Single WFC Produce SmartSigns',
             'Single WFC Produce',
+            'Single WFC Produce Mock1',
             'WFC Aisle Tags',
+            'WFC AlertTags',
             'WFC Aisle Tags Full',
             'WFC MEAT 14UP LESS',
             'WFC HerbNspice Single',
@@ -430,37 +432,37 @@ class LessSignFromSearch extends \COREPOS\Fannie\API\FannieReadOnlyPage
         //    $ret .= $darkExtendOnly;
         if (FormLib::get('signmod') == 'Legacy:Single New WFC Deli Regular') {
             $ret .= $darkExtendOnly;
-            $ret .= $ShowBarcodeToggleHTML;
+            //$ret .= $ShowBarcodeToggleHTML;
         } else if (FormLib::get('signmod') == 'Legacy:Single New WFC Deli Narrow') {
             $ret .= $darkExtendOnly;
-            $ret .= $ShowBarcodeToggleHTML;
+            //$ret .= $ShowBarcodeToggleHTML;
         } else if (FormLib::get('signmod') == 'Legacy:Single New WFC Deli Short') {
             $ret .= $darkExtendOnly;
-            $ret .= $ShowBarcodeToggleHTML;
+            //$ret .= $ShowBarcodeToggleHTML;
         } else if (FormLib::get('signmod') == 'Legacy:Single New WFC Deli SquareTags') {
             $ret .= $darkExtendOnly;
-            $ret .= $ShowBarcodeToggleHTML;
+            //$ret .= $ShowBarcodeToggleHTML;
         } else if (FormLib::get('signmod') == 'Legacy:Single New WFC Deli Regular') {
             $ret .= $darkExtendOnly;
-            $ret .= $ShowBarcodeToggleHTML;
+            //$ret .= $ShowBarcodeToggleHTML;
         } else if (FormLib::get('signmod') == 'Legacy:WFC MEAT 14UP LESS') {
             $ret .= $darkExtendOnly;
         }
         if (FormLib::get('signmod') == 'COREPOS\Fannie\API\item\signage\FancyTags_Less') {
             $ret .= $darkExtendOnly;
-            $ret .= $ShowBarcodeToggleHTML;
+            //$ret .= $ShowBarcodeToggleHTML;
         }
         if (FormLib::get('signmod') == 'COREPOS\Fannie\API\item\signage\FancyTags_Less_Short') {
             $ret .= $darkExtendOnly;
-            $ret .= $ShowBarcodeToggleHTML;
+            //$ret .= $ShowBarcodeToggleHTML;
         }
         if (FormLib::get('signmod') == 'COREPOS\Fannie\API\item\signage\FancyTags_Less_Narrow') {
             $ret .= $darkExtendOnly;
-            $ret .= $ShowBarcodeToggleHTML;
+            //$ret .= $ShowBarcodeToggleHTML;
         }
         if (FormLib::get('signmod') == 'COREPOS\Fannie\API\item\signage\FancyTags_Less_NarrowShort') {
             $ret .= $darkExtendOnly;
-            $ret .= $ShowBarcodeToggleHTML;
+            //$ret .= $ShowBarcodeToggleHTML;
         }
         $ret .= '</div>';
         $ret .= '<hr />';

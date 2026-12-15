@@ -96,6 +96,9 @@ class DataConvert
             foreach ($row as $col) {
                 $item = "\"";
                 list($col, $bold) = self::stringtoPair($col);
+                if (!is_numeric($col) && $col[0] == '-') {
+                    $col = "'" . $col;
+                }
                 $item .= str_replace("\"","",$col);
                 $item .= "\",";
                 $ret .= $item;
@@ -211,6 +214,9 @@ class DataConvert
                 //            Why should it be needed?
                 if (isset($array[$i][$j])) {
                     list($val, $bold) = self::stringtoPair($array[$i][$j]);
+                    if (!is_numeric($val) && $val[0] == '-') {
+                        $val = "'" . $val;
+                    }
                     if ($bold) {
                         $worksheet->write($i,$j,$val,$format_bold);
                     } else {
@@ -252,6 +258,9 @@ class DataConvert
                 list($val, $bold) = self::stringtoPair($val);
                 if ($bold) {
                     $obj->getActiveSheet()->getStyleByColumnAndRow($col, $row)->getFont()->setBold(true);
+                }
+                if (!is_numeric($col) && $col[0] == '-') {
+                    $col = "'" . $col;
                 }
                 $obj->getActiveSheet()->setCellValueByColumnAndRow($col, $row, $val);
                 $col++;

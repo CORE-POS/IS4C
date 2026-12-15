@@ -81,6 +81,7 @@ class MSRender extends FannieRESTfulPage
             $opts = implode(' &#x2027; ', $opts);
             $opts = str_replace('OG', '<span class="organic">OG</span>', $opts);
             $opts = str_replace('HM', '<span class="organic">HM</span>', $opts);
+            $opts = str_replace('V_', '<span class="organic">V</span>', $opts);
             $ret .= '<div class="step-options">' . $opts . '</div>';
             $ret .= '<div class="step-extra">' . $meta['extra'] . '</div>';
             return $ret;

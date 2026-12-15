@@ -41,7 +41,7 @@ class WfcSmartSigns12UpP extends \COREPOS\Fannie\API\item\signage\Compact12UpL
         $pdf = $this->createPDF();
         $dbc = FannieDB::get(FannieConfig::config('OP_DB'));
         $basicP = $dbc->prepare("SELECT
-            CASE WHEN pr.priceRuleTypeID = 6 OR pr.priceRuleTypeID = 12 THEN 1 ELSE 0 END
+            CASE WHEN pr.priceRuleTypeID = 6 THEN 1 ELSE 0 END
             FROM products AS p
                 LEFT JOIN PriceRules AS pr ON p.price_rule_id=pr.priceRuleID
             WHERE upc = ?;");
@@ -82,18 +82,30 @@ class WfcSmartSigns12UpP extends \COREPOS\Fannie\API\item\signage\Compact12UpL
             $item['organic'] = $dbc->getValue($organicP, $item['upc']);
             $item['local'] = $dbc->getValue($localP, $item['upc']);
 
+            //$itemData = '';
+            //foreach ($item as $k => $v) {
+            //    $itemData .= "$k => $v\r\n";
+            //}
+            //file_put_contents(__DIR__ . "/noauto/test.txt", $itemData);
+
             $pdf->Image($this->getTopImage($item), ($left-1) + ($width*$column), ($top-19) + ($row*$height), 62.67);
             $bottomImg = $this->getBottomImage($item);
             if (!isset($item['smartType']))
                 $item['smartType'] = null;
             if ($bottomImg != 'EXTRAS' && $item['smartType'] != 'CoopDeals') {
-                $pdf->Image($bottomImg, ($left-1)+($width*$column), $top + ($height*$row) + ($height-$top-4) - 8, 62.67);
+                if ($item['numflag'] & (1<<20) || $item['smartType'] == 'CoopBasics') {
+                    $pdf->Image($bottomImg, ($left-1)+($width*$column), $top + ($height*$row) + ($height-$top-4) - 10, 62.67);
+                } elseif ($item['smartType'] == 'ChaChing' || strstr($item['batchName'], 'TPR') !== false) {
+                    $pdf->Image($bottomImg, ($left-1)+($width*$column), $top + ($height*$row) + ($height-$top-4) - 04, 62.67);
+                } else {
+                    $pdf->Image($bottomImg, ($left-1)+($width*$column), $top + ($height*$row) + ($height-$top-4) - 4, 62.67);
+                }
             } else {
                 $pdf->SetFillColor(0xFB, 0xAA, 0x28);
-                $pdf->Rect(($left-1)+($width*$column), $top + ($height*$row) + ($height-$top-10), 62.5, 10, 'F');
+                $pdf->Rect(($left-1)+($width*$column), $top + ($height*$row) + ($height-$top-10) - 3, 62.5, 10, 'F');
                 $pdf->SetTextColor(0xff, 0xff, 0xff);
                 $pdf->SetFont($this->font, '', $this->MED_FONT);
-                $pdf->SetXY(($left+1)+($width*$column), $top + ($height*$row) + ($height-$top-8));
+                $pdf->SetXY(($left+1)+($width*$column), $top + ($height*$row) + ($height-$top-8) - 3);
                 $pdf->Cell(32, 6, 'owners save an ', 0, 0);
                 $pdf->SetFont($this->font, 'B', $this->MED_FONT);
                 $pdf->Cell(15, 6, 'extra 10%', 0, 0);
@@ -101,10 +113,18 @@ class WfcSmartSigns12UpP extends \COREPOS\Fannie\API\item\signage\Compact12UpL
             }
 
             // if sale is new NCG BOGO
+            // Marketing has turned off BOGO circles 2026.05.26
             if (strstr($item['batchName'], 'Co-op Deals') && $item['signMultiplier'] == -3) {
-                $bogoImg = __DIR__ . '/noauto/images/bogo-circle.png';
-                $pdf->Image($bogoImg,  ($left) + ($width*$column) + 48, ($top-10) + ($row*$height) - 2, 12, 12);
-            }
+                //$bogoImg = __DIR__ . '/noauto/images/bogo-circle.png';
+                //$pdf->Image($bogoImg,  ($left) + ($width*$column) + 48, ($top-10) + ($row*$height) - 2, 12, 12);
+            } 
+            // switching from price rule to numflag for Essentials
+            if ($item['numflag'] & (1 << 20) && $item['batchType'] == 1) {
+                $circleImg = __DIR__ . '/noauto/images/Circle-E-3.png';
+                $pdf->Image($circleImg,  ($left) + ($width*$column) + 48, ($top-10) + ($row*$height) - 2, 12, 12) ;
+            } 
+
+            //var_dump($item);
 
             // white out dates on Basics Signs
             if ($item['basic'] && empty($item['batchName'])) {
@@ -137,7 +157,10 @@ class WfcSmartSigns12UpP extends \COREPOS\Fannie\API\item\signage\Compact12UpL
             return __DIR__ . '/noauto/images/organic_top_12.png';
         } else if (isset($item['smartType']) && $item['smartType'] == 'OrganicLocal') {
             return __DIR__ . '/noauto/images/local_og_top.png';
+        } else if (isset($item['smartType']) && $item['smartType'] == 'CoopBasics') {
+            return __DIR__ . '/noauto/images/basics_top_12.png';
         }
+
 
         if (strstr($item['batchName'], 'Co-op Deals') && !strstr($item['batchName'], 'TPR')) {
             return __DIR__ . '/noauto/images/codeals_top_12.png';
@@ -171,18 +194,25 @@ class WfcSmartSigns12UpP extends \COREPOS\Fannie\API\item\signage\Compact12UpL
             return __DIR__ . '/noauto/images/organic_bottom_12.png';
         } else if (isset($item['smartType']) && $item['smartType'] == 'OrganicLocal') {
             return __DIR__ . '/noauto/images/organic_bottom_12.png';
+        } else if (isset($item['smartType']) && $item['smartType'] == 'CoopBasics') {
+            return __DIR__ . '/noauto/images/shelftag-CED-blue-notrans.png';
         }
+
 
         if (strstr($item['batchName'], 'Co-op Deals') && !strstr($item['batchName'], 'TPR') && $item['signMultiplier'] != -3) {
             return 'EXTRAS';
+        } elseif ($item['basic']) {
+            //return __DIR__ . '/noauto/images/basics_bottom_12.png';
+            // with the new thing added:
+            return __DIR__ . '/noauto/images/shelftag-CED-blue-notrans.png';
+        } elseif ($item['numflag'] & (1<<20)) {
+            return __DIR__ . '/noauto/images/shelftag-CED-blue-notrans.png';
         } elseif (strstr($item['batchName'], 'Co-op Deals') && !strstr($item['batchName'], 'TPR') && $item['signMultiplier'] == -3) {
             return __DIR__ . '/cd_line_16.png';
         } elseif (isset($item['batchName']) && strstr(strtoupper($item['batchName']), 'FRESH DEALS')) {
             return __DIR__ . '/noauto/images/freshdeals_bottom_4.png';
         } elseif (!empty($item['batchName']) && ((isset($item['batchType']) && $item['batchType'] != 4) || !isset($item['batchType']))) {
             return __DIR__ . '/noauto/images/chaching_bottom_12.png';
-        } elseif ($item['basic']) {
-            return __DIR__ . '/noauto/images/basics_bottom_12.png';
         } elseif ($item['organicLocal']) {
             return __DIR__ . '/noauto/images/local_og_bottom.png';
         } elseif ($item['organic']) {

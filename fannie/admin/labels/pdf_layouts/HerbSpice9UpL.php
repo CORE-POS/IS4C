@@ -259,25 +259,24 @@ function generateHerbSpice9UpLLabel($x, $y, $guide, $width, $height, $pdf, $row,
         Add Barcodes
     */
     $pdf->SetXY($width-50,$y+48);
-
     $pdf->SetFillColor(0,0,0);
-    // PLU Barcode
-    $pdf->EAN13($width-40.5, $y+49,substr($upc, -3),4,.25);  //generate barcode and place on label
-    // SKU Barcode
-    //$pdf->EAN13($x+5, $y+51,$sku,4,.25);  //generate barcode and place on label
+
+    $signage->drawBarcode(substr($upc, -3), $pdf, $x+$width-50, $y+49, array('height'=>4, 'width'=>0.25, 'fontsize'=>6.5, 'align'=>'L'));
+
     if (strlen($sku) < 9) {
-        // if len of str too long, don't print as it will not fit
-        if (class_exists('Image_Barcode2')) {
-            $img = Image_Barcode2::draw($sku, 'code128', 'png', false, 20, 1, false);
-            $file = tempnam(sys_get_temp_dir(), 'img') . '.png';
-            imagepng($img, $file);
-            $pdf->Image($file, $x-2, $y+47);
-            unlink($file);
-        }
+        //$signage->drawBarcode($sku, $pdf, $x+$width-90, $y+49, array('height'=>4, 'width'=>0.25, 'fontsize'=>6.5, 'align'=>'L'));
+        // Use Code39 to prevent check digit from printing
+        $sku = str_pad($sku, 7, "0", STR_PAD_LEFT);
+        $pdf->Code39($x+$width-90, $y+49, $sku, true, false, 0.2, 4.5, false);
     }
 
     $pdf->SetFillColor(255,255,255);
     $pdf->SetFont('Gill','B', 16.5);
+
+    // cover up numerical part of barcodes
+    $pdf->Rect($x+5, $y+54, 26, 4, 'F');
+    $pdf->Rect($x+44, $y+54, 26, 4, 'F');
+
 
     /*
         Add Price
@@ -354,14 +353,6 @@ function generateHerbSpice9UpLLabel($x, $y, $guide, $width, $height, $pdf, $row,
     //$pdf->Rect($x+$width-21+97, $y+4, 2, 55, 'DF');
 
     $pdf->SetFillColor(255,255,255);
-    // cover up numerical part of barcodes
-    //$pdf->SetFillColor(255,0,0); 
-    $pdf->Rect($x+1.5, $y+46, 44, 6.1, 'F');
-    $pdf->Rect($x+1.5, $y+52, 44, 2, 'F');
-
-    //$pdf->SetFillColor(255,255,255);
-
-    $pdf->Rect($width-40.5, $y+48.9, 25, 2.1, 'F');
 
     return $pdf;
 }

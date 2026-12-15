@@ -38,7 +38,7 @@ class ReceivingTagsExport extends DefaultCsvPoExport
         return 'Unsupported';
     }
 
-    public function export_order($id)
+    public function export_order($id, $withCost=false)
     {
         $dbc = FannieDB::get(FannieConfig::config('OP_DB'));
 

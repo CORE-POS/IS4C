@@ -93,7 +93,11 @@ class WfcSmartSigns4UpP extends \COREPOS\Fannie\API\item\signage\Compact4UpP
             if (!isset($item['smartType']))
                 $item['smartType'] = null;
             if ($bottomImg != 'EXTRAS' && $item['smartType'] != 'CoopDeals') {
-                $pdf->Image($this->getBottomImage($item), ($left-1)+($width*$column), $top + ($height*$row) + ($height-$top-8), 133);
+                if ($item['numflag'] & (1<<20)) {
+                    $pdf->Image($this->getBottomImage($item), ($left-1)+($width*$column) + 28, $top + ($height*$row) + ($height-$top-8) - 12, 80, 16);
+                } else {
+                    $pdf->Image($this->getBottomImage($item), ($left-1)+($width*$column), $top + ($height*$row) + ($height-$top-8), 133);
+                }
             } else {
                 $pdf->SetFillColor(0xFB, 0xAA, 0x28);
                 $pdf->Rect(($left-1)+($width*$column), $top + ($height*$row) + ($height-$top-13), 133, 12, 'F');
@@ -108,9 +112,12 @@ class WfcSmartSigns4UpP extends \COREPOS\Fannie\API\item\signage\Compact4UpP
 
             // if sale is new NCG BOGO
             if (strstr($item['batchName'], 'Co-op Deals') && $item['signMultiplier'] == -3) {
-                $bogoImg = __DIR__ . '/noauto/images/bogo-circle.png';
-                $pdf->Image($bogoImg,  ($left-1) + ($width*$column) + 106, ($top-19) + ($row*$height) +14, 20, 20);
-            }
+                //$bogoImg = __DIR__ . '/noauto/images/bogo-circle.png';
+                //$pdf->Image($bogoImg,  ($left-1) + ($width*$column) + 106, ($top-19) + ($row*$height) +14, 20, 20);
+            } else if ($item['numflag'] & (1<<20) && $item['batchType'] == 1) {
+                $circleImg = __DIR__ . '/noauto/images/Circle-E-3.png';
+                $pdf->Image($circleImg,  ($left-1) + ($width*$column) + 106, ($top-19) + ($row*$height) +14, 20, 20);
+            }  
 
             $count++;
             $sign++;
@@ -128,6 +135,8 @@ class WfcSmartSigns4UpP extends \COREPOS\Fannie\API\item\signage\Compact4UpP
             return __DIR__ . '/noauto/images/chaching_top_2.png';
         } else if (isset($item['smartType']) && $item['smartType'] == 'FreshDeals') {
             return __DIR__ . '/noauto/images/freshdeals_top_2_300x2dpi.png';
+        } else if (isset($item['smartType']) && $item['smartType'] == 'FlashSale') {
+            return __DIR__ . '/noauto/images/2upFlashSaleTop.png';
         } else if (isset($item['smartType']) && $item['smartType'] == 'Regular') {
             return __DIR__ . '/noauto/images/standard_top_12.png';
         } else if (isset($item['smartType']) && $item['smartType'] == 'RegularLocal') {
@@ -174,14 +183,16 @@ class WfcSmartSigns4UpP extends \COREPOS\Fannie\API\item\signage\Compact4UpP
 
         if (strstr($item['batchName'], 'Co-op Deals') && !strstr($item['batchName'], 'TPR') && $item['signMultiplier'] != -3) {
             return 'EXTRAS';
+        } elseif ($item['numflag'] & (1<<20)) {
+            //return __DIR__ . '/noauto/images/basics_bottom_12.png';
+            // with the new thing added:
+            return __DIR__ . '/noauto/images/shelftag-CED-blue-notrans.png';
         } elseif (strstr($item['batchName'], 'Co-op Deals') && !strstr($item['batchName'], 'TPR') && $item['signMultiplier'] == -3) {
             return __DIR__ . '/cd_line_16.png';
         } elseif (isset($item['batchName']) && strstr(strtoupper($item['batchName']), 'FRESH DEALS')) {
             return __DIR__ . '/noauto/images/freshdeals_bottom_4.png';
         } elseif (!empty($item['batchName']) && ((isset($item['batchType']) && $item['batchType'] != 4) || !isset($item['batchType']))) {
             return __DIR__ . '/noauto/images/chaching_bottom_12.png';
-        } elseif ($item['basic']) {
-            return __DIR__ . '/noauto/images/basics_bottom_12.png';
         } elseif ($item['organicLocal']) {
             return __DIR__ . '/noauto/images/local_og_bottom.png';
         } elseif ($item['organic']) {

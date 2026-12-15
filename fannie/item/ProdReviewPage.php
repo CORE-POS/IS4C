@@ -664,9 +664,9 @@ HTML;
             </div>
             <div class="col-lg-4"></div>
             <div class="col-lg-4">
-                <label for="hide-deli-check">Hide Deli&nbsp;</label>
+                <label for="hide-deli-check">Hide Deli & Meat&nbsp;</label>
                 <input type="checkbox" id="hide-deli-check" /> | 
-                <label for="show-deli-check">Show Only Deli&nbsp;</label>
+                <label for="show-deli-check">Show Only Deli & Meat&nbsp;</label>
                 <input type="checkbox" id="show-deli-check" /> |
                 <label for="hide-wait-check">Hide Wait&nbsp;</label>
                 <input type="checkbox" id="hide-wait-check" />
@@ -1346,7 +1346,7 @@ $('#hide-deli-check').change(function(){
         $('tr').each(function(){
             let depts = $(this).find('td.super-depts').text();
             //if (depts.includes('DELI')) {
-            if (depts.indexOf('DELI') != -1) {
+            if (depts.indexOf('DELI') != -1 || depts.indexOf('MEAT') != -1) {
                 $(this).hide();
             }
         });
@@ -1354,7 +1354,7 @@ $('#hide-deli-check').change(function(){
         $('tr').each(function(){
             let depts = $(this).find('td.super-depts').text();
             console.log(depts);
-            if (depts.includes('DELI')) {
+            if (depts.includes('DELI') || depts.includes('MEAT') ) {
                 $(this).show();
             }
         });
@@ -1391,14 +1391,14 @@ $('#show-deli-check').change(function(){
     if (c == true) {
         $('tr').each(function(){
             let depts = $(this).find('td.super-depts').text();
-            if (!depts.includes('DELI') && !$(this).hasClass("thead")) {
+            if (!depts.includes('DELI') && !depts.includes('MEAT') && !$(this).hasClass("thead")) {
                 $(this).hide();
             }
         });
     } else {
         $('tr').each(function(){
             let depts = $(this).find('td.super-depts').text();
-            if (!depts.includes('DELI')) {
+            if (!depts.includes('DELI') || !depts.includes('MEAT')) {
                 $(this).show();
             }
         });

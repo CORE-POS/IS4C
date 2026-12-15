@@ -45,6 +45,9 @@ if (!class_exists('WFC_EssOil_PDF')) {
 if (!class_exists('TradeLabelNewPrice_PDF')) {
     include(__DIR__ . '/../../admin/labels/pdf_layouts/TradeLabelNewPrice.php');
 }
+if (!class_exists('WFC_Produce_nosort_PDF')) {
+    include(__DIR__ . '/../../admin/labels/pdf_layouts/WFC_Produce_nosort.php');
+}
 
 /*
  *  @class ShelfTagsInOrder 
@@ -78,7 +81,8 @@ class ShelfTagsInOrder extends FannieRESTfulPage
         $offset = (FormLib::get('offset') == 'on') ? 1 : 0;
         $itemrows = FormLib::get("itemrows", 13);
         $spacing = FormLib::get("spacing", 1);
-        $showBarcode = (FormLib::get("showBarcode", false) == false) ? false : true;
+        //$showBarcode = (FormLib::get("showBarcode", false) == false) ? false : true;
+        $showBarcode = true;
         $showPrice = (FormLib::get("showPrice", false) == false) ? false  : true;
 
         $upcStr = '';
@@ -114,7 +118,10 @@ class ShelfTagsInOrder extends FannieRESTfulPage
             $obj->drawPDF(true, true);
         } else if ($signtype == "tradelabel") {
             TradeLabelNewPrice($data,0);
+        } else if ($signtype == "produceshelf") {
+            WFC_Produce_nosort($data, 0);
         }
+
 
 
 
@@ -134,10 +141,12 @@ class ShelfTagsInOrder extends FannieRESTfulPage
         $deli4 = (FormLib::get('signtype') == 'deli4') ? 'checked': '';
         $tagsnoprice = (FormLib::get('signtype') == 'tagsnoprice') ? 'checked': '';
         $tradelabel = (FormLib::get('signtype') == 'tradelabel') ? 'checked': '';
+        $produceshelf = (FormLib::get('signtype') == 'produceshelf') ? 'checked': '';
         $itemrows = FormLib::get("itemrows", 13);
         $spacing = FormLib::get("spacing", 1);
         $showBarcode = (FormLib::get("showBarcode", 0) == 0) ? '' : 'checked';
         $showPrice = (FormLib::get("showPrice", 0) == 0) ? '' : 'checked';
+        $store = (FormLib::get("store", 0));
 
         return <<<HTML
 <form action="ShelfTagsInOrder.php" method="get" name="myform">
@@ -164,25 +173,32 @@ class ShelfTagsInOrder extends FannieRESTfulPage
                 </div>
                 <div style="border-bottom: 1px solid grey; font-style: italic;">Deli/Fancy</div>
                 <div>
-                    <label for="showBarcode"><i>Show Barcode</i></label>
-                    <input name="showBarcode" id="showBarcode" type="checkbox" value="1" $showBarcode/>&nbsp;
+                    <!--<label for="showBarcode"><i>Show Barcode</i></label>
+                    <input name="showBarcode" id="showBarcode" type="checkbox" value="1" $showBarcode/>&nbsp;-->
                     <label for="showPrice"><i>Show Price</i></label>
                     <input name="showPrice" id="showPrice" type="checkbox" value="1" $showPrice/>
+                    <br/>
+                    <label for="store"><i>Store</i></label>
+                    <input name="store" id="store" type="text" value="$store" placeholder="1 for Hillside, 2 for Denfeld" />
                 </div>
+                <!--
                 <div class="form-group">
                     <label for="deli1">Deli Regular</label>:&nbsp;&nbsp;
                     <input type="radio" id="deli1" value="deli1" name="signtype" onclick="document.forms['myform'].submit();" $deli1 />
                 </div>
+                -->
                 <div class="form-group">
-                    <label for="deli2">Deli Narrow</label>:&nbsp;&nbsp;
-                    <input type="radio" id="deli2" value="deli2" name="signtype" onclick="document.forms['myform'].submit();" $deli2 />
-                </div>
-                <div class="form-group">
-                    <label for="deli3">Deli Short (& Meat)</label>:&nbsp;&nbsp;
+                    <label for="deli3">Deli & Meat</label>:&nbsp;&nbsp;
                     <input type="radio" id="deli3" value="deli3" name="signtype" onclick="document.forms['myform'].submit();" $deli3 />
                 </div>
+                <!--
                 <div class="form-group">
-                    <label for="deli4">Deli Narrow & Short</label>:&nbsp;&nbsp;
+                    <label for="deli2">Deli & Meat Narrow</label>:&nbsp;&nbsp;
+                    <input type="radio" id="deli2" value="deli2" name="signtype" onclick="document.forms['myform'].submit();" $deli2 />
+                </div>
+                -->
+                <div class="form-group">
+                    <label for="deli4">Deli & Meat Narrow</label>:&nbsp;&nbsp;
                     <input type="radio" id="deli4" value="deli4" name="signtype" onclick="document.forms['myform'].submit();" $deli4 />
                 </div>
                 <div class="form-group">
@@ -193,6 +209,11 @@ class ShelfTagsInOrder extends FannieRESTfulPage
                 <div class="form-group">
                     <label for="tradelabel">Trade Label Tabs<label>:&nbsp;&nbsp;
                     <input type="radio" id="tradelabel" value="tradelabel" name="signtype" onclick="document.forms['myform'].submit();" $tradelabel />
+                </div>
+                <div style="border-bottom: 1px solid grey; font-style: italic;">Produce</div>
+                <div class="form-group">
+                    <label for="tradelabel">Produce Shelf Tags<label>:&nbsp;&nbsp;
+                    <input type="radio" id="produceshelf" value="produceshelf" name="signtype" onclick="document.forms['myform'].submit();" $produceshelf />
                 </div>
             </div>
             <div class="col-lg-4">

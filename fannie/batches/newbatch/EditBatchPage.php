@@ -1751,7 +1751,7 @@ HTML;
     {
         $this->addScript($this->config->get('URL') . 'src/javascript/chosen/chosen.jquery.min.js');
         $this->addCssFile($this->config->get('URL') . 'src/javascript/chosen/bootstrap-chosen.css');
-        $this->addScript('edit.js?20180524');
+        $this->addScript('edit.js?20180526');
         $this->addCssFile('index.css');
         $this->addOnloadCommand('$(\'#addItemUPC\').focus()');
         $this->addOnloadCommand("enableLinea('#addItemUPC');\n");

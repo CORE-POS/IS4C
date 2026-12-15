@@ -127,7 +127,7 @@ class PickupOrdersReport extends FannieReportPage
                     $record[] = $oiW['quantity'];
                     $pos++;
                 } else {
-                    while ($colMap[$item] != $pos) {
+                    while ($pos < $colMap[$item] && $colMap[$item] != $pos) {
                         $record[] = '';
                         $pos++;
                     }

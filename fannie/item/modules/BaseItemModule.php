@@ -349,7 +349,7 @@ class BaseItemModule extends \COREPOS\Fannie\API\item\ItemModule
                     . substr($upc, 8);
             case 'Scale':
                 return substr($upc, 0, 3)
-                    . '<strong>' . substr($upc, 3, 4) . '</strong>'
+                    . '<strong>' . substr($upc, 3, FannieConfig::config('SPLU_LENGTH')) . '</strong>'
                     . substr($upc, 7);
             case 'PLU':
                 $trimmed = ltrim($upc, '0');

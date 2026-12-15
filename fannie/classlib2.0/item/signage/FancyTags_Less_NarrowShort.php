@@ -245,7 +245,11 @@ class FancyTags_Less_NarrowShort extends \COREPOS\Fannie\API\item\FannieSignage
         if ($superDept == "DELI" && $lb == "/lb") {
             $showPrice = 0;
         }
-        if ($superDept == "DELI" && $dept <= 234 && substr($upc, 0, 3) == "002") {
+        if ($superDept == "DELI" && substr($upc, 0, 3) == "002") {
+            $showPrice = 0;
+        }
+        // do not print price on any scale items for Hillside
+        if ($superDept == "MEAT" && $storeID == 1 && substr($upc, 0, 3) == '002') {
             $showPrice = 0;
         }
         // auto_par multiplier > Hillside Merch Depts = 3, all others = 7

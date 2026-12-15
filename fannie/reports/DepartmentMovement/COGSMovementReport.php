@@ -55,6 +55,7 @@ class COGSMovementReport extends FannieReportPage
                 SUM(total) AS retail,
                 SUM(CASE WHEN ABS(t.cost) < 1000 THEN t.cost ELSE d.margin * total END) AS cogs
             " . $from_where['query'] . "
+                AND t.memType NOT IN (1,3,5)
             GROUP BY d.salesCode
             ORDER BY d.salesCode";
                 //AND t.trans_type IN ('I', 'D')

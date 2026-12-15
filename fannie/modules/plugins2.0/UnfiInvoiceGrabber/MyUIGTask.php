@@ -43,17 +43,17 @@ class MyUIGTask extends FannieTask
         $pass = $FANNIE_PLUGIN_SETTINGS[$this->password_field];
         $account = $FANNIE_PLUGIN_SETTINGS['UnfiAccount'];
 
-        $cmd = __DIR__ . '/noauto/myunfi2.py'
-            . ' ' . escapeshellarg('-u')
-            . ' ' . escapeshellarg($user)
-            . ' ' . escapeshellarg('-p')
-            . ' ' . escapeshellarg($pass)
-            . ' ' . escapeshellarg('-a')
-            . ' ' . escapeshellarg($account);
-        $ret = exec($cmd, $output);
-        if ($ret != 0) {
-            $this->cronMsg("UNFI download errored\n" . implode("\n", $output) . "\n", FannieLogger::ALERT);
-        }
+        //$cmd = __DIR__ . '/noauto/myunfi2.py'
+        //    . ' ' . escapeshellarg('-u')
+        //    . ' ' . escapeshellarg($user)
+        //    . ' ' . escapeshellarg('-p')
+        //    . ' ' . escapeshellarg($pass)
+        //    . ' ' . escapeshellarg('-a')
+        //    . ' ' . escapeshellarg($account);
+        //$ret = exec($cmd, $output);
+        //if ($ret != 0) {
+        //    $this->cronMsg("UNFI download errored\n" . implode("\n", $output) . "\n", FannieLogger::ALERT);
+        //}
 
         $dir = opendir('/tmp/un');
         while (($file = readdir($dir)) !== false) {

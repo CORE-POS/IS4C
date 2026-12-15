@@ -293,8 +293,28 @@ function deleteVendorItem(button, upc, sku, desc, vendorID)
         resp = "Item not deleted.";
     }
 }
+
+$('tr').click(function(e) {
+    if (e.shiftKey) {
+        let hlted = $(this).hasClass('highlighted');
+        if (hlted == true) {
+            $(this).removeClass('highlighted');
+        } else {
+            $(this).addClass('highlighted');
+        }
+    }
+});
         <?php
         return ob_get_clean();
+    }
+
+    public function css_content()
+    {
+        return <<<HTML
+.highlighted {
+    border: 3px solid purple;
+}
+HTML;
     }
     
     public function helpContent()

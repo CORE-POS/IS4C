@@ -89,13 +89,11 @@ JAVASCRIPT;
     public static function visualSignSelectHTML($less=false)
     {
         $data = array(
-            // array( file name, shown name, class name )
+            /***  array( file name, shown name, class name ) ***/
             array('LegacyWFCHybrid.png', 'Shelf Tags Hybrid (Standard Shelf Tag)', 'Legacy:WFC Hybrid'),
             array('LegacyWFCProduce.png', 'Shelf Tags (Produce)', 'Legacy:WFC Produce'),
             array('TagsDoubleBarcode.png', 'Shelf Tags (2 Barcodes)', 'TagsDoubleBarcode'),
 
-            //array('TagsNoPrice.png', 'Shelf Tags (No Price)', 'TagsNoPrice'),
-            //array('RailSigns4x8P.png', 'Rail Signs ', 'RailSigns4x8P'),
             array('Compact12UpL.png', 'Compact 12 Up', 'Compact12UpL'),
             array('Compact16UpL.png', 'Compact 16 Up', 'Compact16UpP'),
 
@@ -103,28 +101,21 @@ JAVASCRIPT;
             array('Smart16Up.png', 'WFC Smart Signs 16 up', 'WfcSmartSigns16UpP'),
             array('Smart4Up.png', 'WFC Smart Signs 4 up', 'WfcSmartSigns4UpP'),
             array('Smart2Up.png', 'WFC Smart Signs 2Up', 'WfcSmartSigns2UpP'),
-            //array('Signage12.png', 'Signage 12Up', 'Signage12UpL'),
-            //array('Signage16Up.png', 'Signage 16Up', 'Signage16UpP'),
             array('Giganto2Alt.png', 'Giganto 2Up', 'Giganto2UpP'),
 
-            //array('Giganto4Alt.png', 'Giganto 4Up', 'Giganto4UpP'),
             array('LessSmart4Up.png', 'Use with Pre-Printed Fresh Deals 4Up', 'Giganto4UpCoopBasics'),
 
             array('ItemList4UpL.png', 'Item List 4UP', 'ItemList4UpL'),
             array('ItemList2UpP.png', 'Item List 2UP', 'ItemList2UpP'),
             array('WFCHerbNSpice3UP.png', 'Herb & Spice Jars', 'Legacy:HerbSpice9UpL'),
-            //array('MeatLabel.png', 'Meat 14UP (full length)', 'Legacy:WFC MEAT 14UP'),
-            //array('MeatLabelSN.png', 'Meat 14UP (shorter)', 'Legacy:WFC MEAT SN 14UP'),
-            //array('WFCLegacyBulkRepack14UP.png', 'Bulk Repack 14UP (no price)', 'Legacy:WFC Bulk Repack 14UP'),
-            array('DeliRegular.png', 'Fancy Regular Tags', 'FancyShelfTags'),
-            array('DeliNarrow.png', 'Fancy Narrow Tags (less wide)', 'FancyShelfTags_Narrow'),
-            array('DeliShort.png', 'MEAT - Fancy Short Tags (less high)', 'FancyShelfTags_Short'),
+            //array('DeliRegular.png', 'Fancy Regular Tags', 'FancyShelfTags'),
+            array('DeliShort.png', 'Fancy Tags (Meat & Deli)', 'FancyShelfTags_Short'),
+            array('DeliNarrow.png', 'Fancy Tags (Narrow)', 'FancyShelfTags_NarrowShort'),
             array('DeliSquare.png', 'Deli HFM Tags', 'Legacy:New WFC Deli SquareTags'),
 
             array('NewDeliSoup4UpL.png', 'Deli Soup', 'Legacy:New Deli Soup 4UpL'),
 
             array('LegacyWFCHerbNspiceFlat2.png', 'Herb & Spice (xs)', 'Legacy:WFC HerbNspice Flat'),
-            //array('Giganto4UpSingle.png', 'Single Giganto (4UP)', 'Giganto4UpSingle'),
             array('WFC_Produce_SmartSigns.png', 'Produce Smart Signs', 'Legacy:WFC Produce SmartSigns'),
             array('LessLegacyWFCHybridGuidelines.png', 'Shelf Tags with Guidelines', 'Legacy:WFC Hybrid Guidelines'),
 
@@ -144,16 +135,13 @@ JAVASCRIPT;
             array('LessSmart12Up.png', 'Smart 12Up', 'SingleWfcSmartSigns12UpL'),
             array('LessSmart16Up.png', 'Smart 16Up', 'SingleWfcSmartSigns16UpL'),
 
-            array('LessDeliRegular.png', 'Fancy Regular Tags', 'FancyTags_Less'),
-            array('LessDeliNarrow.png', 'Fancy Narrow Tags (less wide)', 'FancyTags_Less_Narrow'),
-            array('LessDeliShort.png', 'MEAT - Fancy Short Tags (less high)', 'FancyTags_Less_Short'),
-            array('LessDeliNarrowShort.png', 'Fancy Narrow Short Tags (less wide & high)', 'FancyTags_Less_NarrowShort'),
+            array('LessDeliShort.png', 'Fancy Tags (Meat & Deli)', 'FancyTags_Less_Short'),
+            array('LessDeliNarrowShort.png', 'Fancy Tags (Narrow)', 'FancyTags_Less_NarrowShort'),
             array('LessDeliSquare.png', 'Deli HFM Tags', 'Legacy:Single New WFC Deli SquareTags'),
 
             array('WFC_Herbnspice_single.png', 'Herb & Spice Tags', 'Legacy:WFC HerbNspice Single'),
             array('WFC_Herbnspice_back.png', 'Herb & Spice Back', 'Legacy:WFC HerbNspice Back'),
 
-            //array('WFC_MEAT_14UP_LESS.png', 'Meat Tags', 'Legacy:WFC MEAT 14UP LESS'),
         );
 
         if ($less === true) 

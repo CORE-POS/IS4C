@@ -38,7 +38,7 @@ class WfcPoExport extends DefaultCsvPoExport
         return ob_get_clean();
     }
 
-    public function export_order($id)
+    public function export_order($id, $withCost=false)
     {
         $dbc = FannieDB::get(FannieConfig::config('OP_DB'));
         $order = new PurchaseOrderModel($dbc);

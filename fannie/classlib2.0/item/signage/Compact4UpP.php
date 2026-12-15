@@ -121,22 +121,35 @@ class Compact4UpP extends \COREPOS\Fannie\API\item\FannieSignage
             }
 
             // BOGO regular price
-            $pdf->SetXY($this->left + ($this->width*$column), $this->top + ($this->height*$row) + ($this->height - $this->top - 20));
+            $pdf->SetXY($this->left + ($this->width*$column) - 10, $this->top + ($this->height*$row) + ($this->height - $this->top - 20));
             $pdf->SetFont($this->alt_font, '', $this->SMALLEST_FONT);
             $text = sprintf('Regular Price: $%.2f', $item['nonSalePrice']);
             $pdf->Cell($effective_width, 20, $text, 0, 1, 'L');
         }
 
+        $essentialTypes = array('NCG COOP BASICS', 'WFC EDLP');
+
         if ($this->validDate($item['startDate']) && $this->validDate($item['endDate'])) {
             // intl would be nice
             $datestr = $this->getDateString($item['startDate'], $item['endDate']);
-            $pdf->SetXY($this->left + ($this->width*$column), $this->top + ($this->height*$row) + ($this->height - $this->top - 26));
+
+            if ($item['numflag'] & (1<<20) && !strstr($item['batchName'], 'Co-op Deals')) {
+                $pdf->SetXY($this->left + ($this->width*$column) + 12, $this->top + ($this->height*$row) + ($this->height - $this->top - 26) + 5);
+            } else {
+                $pdf->SetXY($this->left + ($this->width*$column), $this->top + ($this->height*$row) + ($this->height - $this->top - 26));
+            }
             $pdf->SetFont($this->alt_font, '', $this->SMALLEST_FONT);
             $pdf->Cell($effective_width, 20, $datestr, 0, 1, 'R');
         }
 
+        //var_dump($item);
+
         if (isset($item['nonSalePrice']) && $item['nonSalePrice'] > $item['normal_price']) {
-            $pdf->SetXY($this->left + ($this->width*$column), $this->top + ($this->height*$row) + ($this->height - $this->top - 26));
+            if ($item['numflag'] & (1<<20) && !strstr($item['batchName'], 'Co-op Deals')) {
+                $pdf->SetXY($this->left + ($this->width*$column) - 8, $this->top + ($this->height*$row) + ($this->height - $this->top - 26) + 5);
+            } else {
+                $pdf->SetXY($this->left + ($this->width*$column), $this->top + ($this->height*$row) + ($this->height - $this->top - 26));
+            }
             $pdf->SetFont($this->alt_font, '', $this->SMALLEST_FONT);
             $text = sprintf('Regular Price: $%.2f', $item['nonSalePrice']);
             $pdf->Cell($effective_width, 20, $text, 0, 1, 'L');
