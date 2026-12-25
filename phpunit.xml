@@ -39,6 +39,7 @@
             <file>tests/pos/PagesTest.php</file>
             <file>tests/pos/ParsersTest.php</file>
             <file>tests/pos/PluginsTest.php</file>
+            <file>tests/pos/NanoPluginTest.php</file>
             <file>tests/pos/PosModelsTest.php</file>
             <file>tests/pos/PrintHandlersTest.php</file>
             <file>tests/pos/ReceiptTest.php</file>
